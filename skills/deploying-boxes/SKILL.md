@@ -108,7 +108,8 @@ A deployment URL is public: anyone on the internet can open it. Add `--private` 
 - A private URL does not tell the app who the visitor is. Add Sign in with Amp as well when the app needs the user's identity or per-user data.
 - Requests without an Amp browser session, such as webhooks, API clients, and other servers, cannot reach a private URL. Keep such an app public and authenticate requests in the app.
 - Check that `amp boxes deploy --help` lists `--private`; if it does not, run `amp update`.
-- Verify with `amp boxes deployments <namespace>/<box>`, which shows `"private": true`, and with `curl -sI <deployment-url>`, which returns 303 to `https://ampcode.com/boxes/<box-id>/open`. Only the user's browser can check the signed-in page, so ask the user to open the URL.
+- Verify with `amp boxes deployments <namespace>/<box>`, which shows `"private": true`, and with `curl -sI <deployment-url>`, which returns 303 to `https://ampcode.com/boxes/<box-id>/open`.
+- To check the signed-in page yourself, run `amp boxes sign-in <namespace>/<box> <deployment> --cookie-jar <file>` and fetch with `curl -b <file> <deployment-url>`, or pass `--browser-state <file>` and open the URL with `agent-browser --state <file> open <deployment-url>`. Write the files outside the repository, such as under `/tmp`, and never print, commit, or share them. The session lasts 10 minutes and is never renewed, so sign in again when a request is redirected to `/boxes/<box-id>/open`. If `amp boxes --help` does not list `sign-in`, run `amp update`.
 
 ## Review widget
 
