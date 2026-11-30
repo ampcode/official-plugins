@@ -123,6 +123,12 @@ commands and daemons that tools autolaunch, are stopped and never reach the snap
 long-lived services in `.amp/services.yaml` instead. Print and time major steps so
 `~/.cache/amp/logs/setup.log` shows which command is slow or failed.
 
+Make every step efficient in time and bandwidth. Setup runs for many orbs across many projects,
+so each wasted download multiplies on the servers of package registries and tool publishers.
+Skip work whose result is already present, fetch the smallest thing that does the job, and ask
+for compression: pass `--compressed` to every `curl` download, which cuts
+`https://getcomposer.org/download/latest-stable/composer.phar` from 3.8 MB to 0.6 MB.
+
 Use files restored from a stale snapshot instead of rebuilding them without need. Before adding a
 custom dependency fingerprint or cache marker, time the warm install path. Add one only when the
 package manager cannot cheaply confirm that the restored dependencies still match the lockfiles
