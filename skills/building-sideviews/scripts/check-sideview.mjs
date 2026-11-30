@@ -97,27 +97,37 @@ if (programScripts.length === 0) problems.push('There is no <script> outside the
 const runnable = programScripts.filter((code) => parses(code, 'The program script'))
 
 const now = Date.now()
+const OPUS = ['anthropic/claude-opus-5-5', 'Claude Opus 5.5']
+const SOL = ['openai/gpt-6.1-sol', 'GPT-6.1 Sol']
+const NO_MODEL = [null, null]
+const LAPTOP = { id: 'work-laptop', hostname: 'mbp.local' }
 const SAMPLE = [
-	['Fix checkout total rounding', 'waiting', true, 'shop', ['bug'], [], 0, 0.2],
-	['Search ranking regression', 'working', false, 'search', [], ['github'], 2, 1],
-	['Weekly dependency update', 'idle', false, 'shop', ['chore'], ['schedule'], 0, 5],
-	['Onboarding email copy', 'idle', true, null, [], [], 0, 9],
-	['Explore offline mode', 'idle', false, 'mobile', ['feature'], [], 3, 30],
-	['Release planning', 'idle', false, null, [], ['slack'], 4, 50],
-	['Flaky payment webhook test', 'waiting', false, 'shop', ['bug'], ['github'], 0, 80],
-	['Rename settings page', 'idle', false, 'web', [], [], 0, 200],
-].map(([title, state, unread, project, labels, automations, nestedThreads, hoursAgo], index) => ({
-	id: `T-sample-${index + 1}`,
-	title,
-	kind: title === 'Release planning' ? 'space' : 'thread',
-	labels,
-	state,
-	unread,
-	project,
-	automations,
-	nestedThreads,
-	lastActiveAt: new Date(now - hoursAgo * 3_600_000).toISOString(),
-}))
+	['Fix checkout total rounding', 'waiting', true, 'shop', ['bug'], [], 0, 0.2, OPUS, 'orb', null],
+	['Search ranking regression', 'working', false, 'search', [], ['github'], 2, 1, SOL, 'runner', LAPTOP],
+	['Weekly dependency update', 'idle', false, 'shop', ['chore'], ['schedule'], 0, 5, SOL, 'orb', null],
+	['Onboarding email copy', 'idle', true, null, [], [], 0, 9, NO_MODEL, null, null],
+	['Explore offline mode', 'idle', false, 'mobile', ['feature'], [], 3, 30, OPUS, 'runner', LAPTOP],
+	['Release planning', 'idle', false, null, [], ['slack'], 4, 50, NO_MODEL, null, null],
+	['Flaky payment webhook test', 'waiting', false, 'shop', ['bug'], ['github'], 0, 80, NO_MODEL, 'orb', null],
+	['Rename settings page', 'idle', false, 'web', [], [], 0, 200, OPUS, 'runner', { id: null, hostname: 'devbox-2' }],
+].map(
+	([title, state, unread, project, labels, automations, nestedThreads, hoursAgo, [model, modelName], executor, runner], index) => ({
+		id: `T-sample-${index + 1}`,
+		title,
+		kind: title === 'Release planning' ? 'space' : 'thread',
+		labels,
+		state,
+		unread,
+		project,
+		automations,
+		nestedThreads,
+		lastActiveAt: new Date(now - hoursAgo * 3_600_000).toISOString(),
+		model,
+		modelName,
+		executor,
+		runner,
+	}),
+)
 const known = new Set(SAMPLE.map((thread) => thread.id))
 
 function checkBlocks(blocks) {
