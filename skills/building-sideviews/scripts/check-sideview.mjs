@@ -121,6 +121,7 @@ const SAMPLE = [
 		project,
 		automations,
 		nestedThreads,
+		threads: [],
 		lastActiveAt: new Date(now - hoursAgo * 3_600_000).toISOString(),
 		model,
 		modelName,
@@ -128,7 +129,39 @@ const SAMPLE = [
 		runner,
 	}),
 )
-const known = new Set(SAMPLE.map((thread) => thread.id))
+// The threads the sidebar lists under three of the samples: [parent title, title, state, unread].
+// A parent is a sample or an earlier nested thread, so "Draft the changelog" is two levels deep.
+const NESTED = [
+	['Search ranking regression', 'Bisect the ranking change', 'working', false],
+	['Search ranking regression', 'Add a ranking benchmark', 'idle', true],
+	['Explore offline mode', 'Prototype the sync queue', 'waiting', false],
+	['Explore offline mode', 'Survey storage options', 'idle', false],
+	['Explore offline mode', 'Estimate the migration', 'idle', false],
+	['Release planning', 'Write release notes', 'waiting', true],
+	['Write release notes', 'Draft the changelog', 'idle', false],
+	['Release planning', 'Cut the release branch', 'working', false],
+	['Release planning', 'Update the pricing page', 'idle', false],
+]
+/** Every sample with the threads nested under it, each parent before its nested threads. */
+const withNested = (threads) => threads.flatMap((thread) => [thread, ...withNested(thread.threads)])
+for (const [parentTitle, title, state, unread] of NESTED) {
+	const parent = withNested(SAMPLE).find((thread) => thread.title === parentTitle)
+	parent.threads.push({
+		...parent,
+		id: `${parent.id}-${parent.threads.length + 1}`,
+		title,
+		kind: 'thread',
+		labels: [],
+		state,
+		unread,
+		automations: [],
+		nestedThreads: 0,
+		threads: [],
+		...(parent.kind === 'space' ? { model: OPUS[0], modelName: OPUS[1], executor: 'orb' } : {}),
+	})
+	if (!SAMPLE.includes(parent)) parent.nestedThreads++
+}
+const known = new Set(withNested(SAMPLE).map((thread) => thread.id))
 
 function checkBlocks(blocks) {
 	if (!Array.isArray(blocks)) return void problems.push('sidebar.layout must get an array of blocks.')
@@ -156,8 +189,10 @@ function checkBlocks(blocks) {
 			notes.push(`  ${block.title || '(no header)'}: ${shown.length}${block.collapsed ? ' (collapsed)' : ''}`)
 		}
 	}
-	const hidden = SAMPLE.length - placed.size
-	if (hidden > 0) notes.push(`  ${hidden} of ${SAMPLE.length} sample threads are in no section, so they are hidden.`)
+	const hidden = SAMPLE.filter((thread) => !placed.has(thread.id)).length
+	if (hidden > 0) notes.push(`  ${hidden} of ${SAMPLE.length} top-level sample threads are in no section, so they are hidden with the threads nested under them.`)
+	const moved = withNested(SAMPLE).filter((thread) => placed.has(thread.id) && !SAMPLE.includes(thread)).length
+	if (moved > 0) notes.push(`  Nested sample threads a section lists, which show there and not under their Space or parent thread: ${moved}.`)
 }
 
 async function run() {
@@ -226,7 +261,7 @@ function previewPage() {
 		frames.push(`<!doctype html><html><head>${themed}</head><body>${templates.get(id)}</body></html>`)
 		return `<div class="view"><iframe title="View ${escape(id)}, ${theme}" data-frame="${frames.length - 1}"></iframe></div>`
 	}
-	const titles = new Map(SAMPLE.map((thread) => [thread.id, thread.title]))
+	const titles = new Map(withNested(SAMPLE).map((thread) => [thread.id, thread.title]))
 	const column = (theme) => {
 		const placed = new Set()
 		const items = firstBlocks.map((block) => {
