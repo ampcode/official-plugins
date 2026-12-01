@@ -21,7 +21,6 @@ const pointerHoldMs = 1000
 // Type one character at a time so viewers can watch the text appear.
 const keystrokeDelayMs = 40
 const actionTailSeconds = 0.6
-const maxLoopSeconds = 30
 const [command, ...commandArguments] = process.argv.slice(2)
 
 if (!command || command === '--help' || command === '-h') {
@@ -228,28 +227,6 @@ function compactVideo(state, outputPath, stoppedAt) {
 	console.log(
 		`Compacted ${duration.toFixed(1)}s to ${compactedDuration.toFixed(1)}s: ${outputPath}`,
 	)
-
-	// The transcript plays videos once; an animated WebP embedded as an image loops by itself.
-	if (compactedDuration <= maxLoopSeconds) {
-		const loopPath = outputPath.replace(/\.[^./]+$/, '') + '.loop.webp'
-		runFfmpeg([
-			'-i',
-			outputPath,
-			'-vf',
-			'fps=25',
-			'-c:v',
-			'libwebp_anim',
-			'-quality',
-			'75',
-			'-loop',
-			'0',
-			'-an',
-			loopPath,
-		])
-		console.log(`Loop: ${loopPath}`)
-	} else {
-		console.log(`No loop: ${compactedDuration.toFixed(1)}s is longer than ${maxLoopSeconds}s`)
-	}
 }
 
 if (command === 'start') {

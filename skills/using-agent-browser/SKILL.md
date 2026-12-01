@@ -166,10 +166,9 @@ $REC stop "$PWD/.amp/in/artifacts/flow.mp4"
   target, click, wait for the result, then keep moving inside the new UI so its hover states show.
   Get coordinates from `get box <selector>`.
 - Keep `AGENT_BROWSER_NAMESPACE` and `ACTION_VIDEO_SESSION` unchanged from `start` to `stop`.
-- `stop` writes the MP4 at the tab's pixel ratio with idle stretches between commands removed, and
-  for clips up to 30 seconds a looping animated WebP next to it (`.loop.webp`). The transcript plays
-  a video once, so embed the WebP in image format and link the MP4. Keep the raw file unless the
-  user asks for the uncut video. Never type secrets into a recording.
+- `stop` writes the MP4 at the tab's pixel ratio with idle stretches between commands removed.
+  Embed the MP4 in image format. Keep the raw file unless the user asks for the uncut video. Never
+  type secrets into a recording.
 - Check the clip frame by frame before reporting. Video analysis samples about one frame per second
   and misses short hover states, so view a contact sheet:
   `ffmpeg -i flow.mp4 -vf fps=5,scale=640:-1 /tmp/f%03d.png` and
