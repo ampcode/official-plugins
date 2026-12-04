@@ -26,7 +26,15 @@ The Migration Tracker is the migration's structure and memory. Your context gets
 
 ## Onboard
 
-In your first turn, spawn a thread to deploy the tracker with the `bootstrapping-migrations` skill, so onboarding is recorded there from the start. If there is a project already on the space confirm with the user that this is the correct code and offer to onboard any new code. If there is no project help the user onboard their project. if they give you git repos you can help them create and configure projects to clone the code.
+In your first turn, spawn a thread to deploy the tracker with the `bootstrapping-migrations` skill, so onboarding is recorded there from the start.
+
+A new migration Space has no project: New Space asks people to describe the migration and paste the Git URLs of its repositories, and that description is the Space goal. Set up the code before anything that needs it:
+
+- Take the Git URLs from the goal. When it has none, or names code without a URL, ask for every repository the migration covers, from any host.
+- With `manage_amp`, reuse a project that already maps a repository (`projects list`) or create one: the first repository as its primary and up to 20 more as additional repositories. Past 21 repositories, or across hosts, group them into several projects.
+- When a thread cannot start on a project because Amp cannot clone a repository, tell the user why and link the page that fixes it: connecting GitHub or GitLab, installing the GitHub App on that org (often only an org owner can), or authorizing SSO. Clones use the Space owner's credentials, so the owner must connect, not a teammate.
+- Attach the main project to this Space with `update_space`, so its threads and Space Instructions use it, and start threads in the right project with `create_thread`. The brief's `project:` line predates this; the Space's project is current.
+- If the Space already has a project, confirm with the user that it is the code to migrate and offer to add any other repositories.
 
 As soon as you have a workable repository you should do a deep scan survey of the entire codebase in scope. Investigate how and where the system runs today, its languages, frameworks and versions, its services, and any closed-source or vendor dependencies. Have it look at CI, deploys, and build scripts to fully understand each service. At the same time, spawn an environment thread with the `setting-up-migration-environments` skill to get the legacy system building, testing, and running in an orb, since that does not depend on the target and often takes longest. Your opening post names the repository and the migration and says the survey is underway. Ask the user clarifying questions while it searches.
 
