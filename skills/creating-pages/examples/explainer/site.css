@@ -1,0 +1,120 @@
+/*
+ * What this explainer adds to Amp's kit (/_amp/ui.css and /_amp/page.css): the drawings of its
+ * three figures. Colors come from the kit's tokens, so the figures follow the reader's theme.
+ */
+
+/* Figure 1: one dot per key, in the accent color when the key changed server. */
+.dots {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, 5px);
+	gap: 3px;
+}
+.dots > i {
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+.dots > i.moved {
+	background: var(--page-accent);
+}
+.pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 28px 40px;
+}
+.pair > div {
+	display: grid;
+	gap: 14px;
+	align-content: start;
+}
+.pair h3 {
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 20px;
+	letter-spacing: 0;
+}
+.pair h3 > b {
+	display: block;
+	font-family: var(--page-display);
+	font-size: 40px;
+	font-weight: 600;
+	line-height: 44px;
+	letter-spacing: -0.03em;
+	font-variant-numeric: tabular-nums;
+}
+.pair h3 > span {
+	color: var(--muted-foreground);
+	font-weight: 400;
+}
+@media (max-width: 640px) {
+	.pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Figure 2: the ring. */
+.ring {
+	width: 100%;
+	max-width: 460px;
+	margin-inline: auto;
+	overflow: visible;
+	font-size: 13px;
+}
+.ring .track {
+	fill: none;
+	stroke: var(--border);
+	stroke-width: 10;
+}
+.ring .taken {
+	fill: none;
+	stroke: var(--page-accent);
+	stroke-width: 10;
+}
+.ring .key {
+	fill: color-mix(in oklab, var(--foreground) 26%, transparent);
+}
+.ring .key.moved {
+	fill: var(--page-accent);
+}
+.ring .server {
+	fill: var(--background);
+	stroke: var(--foreground);
+	stroke-width: 2;
+}
+.ring .server.new {
+	fill: var(--page-accent);
+	stroke: var(--page-accent);
+}
+.ring text {
+	fill: var(--foreground);
+	font-weight: 500;
+}
+.ring text.new {
+	fill: var(--page-accent);
+}
+.ring-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 460px) minmax(0, 220px);
+	gap: 24px 72px;
+	align-items: center;
+	justify-content: center;
+}
+.ring-layout dl {
+	display: grid;
+	gap: 14px;
+	margin: 0;
+}
+.ring-layout dt {
+	color: var(--muted-foreground);
+	font-size: 12px;
+	line-height: 18px;
+}
+.ring-layout dd {
+	margin: 0;
+}
+@media (max-width: 640px) {
+	.ring-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

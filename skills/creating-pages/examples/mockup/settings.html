@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Settings</title>
+		<link rel="stylesheet" href="/_amp/ui.css" />
+		<link rel="stylesheet" href="app.css" />
+		<script src="/_amp/ui.js"></script>
+	</head>
+	<body>
+		<nav class="side">
+			<div class="brand"><i data-icon="rocket"></i><span>Example Deploys</span></div>
+			<a href="index.html"><i data-icon="list" class="sm"></i>Deploys</a>
+			<a href="settings.html" aria-current="page"
+				><i data-icon="settings" class="sm"></i>Settings</a
+			>
+			<div class="who"><span class="ui-avatar">MK</span>Mika Kowalski</div>
+		</nav>
+		<main class="main">
+			<header class="bar">
+				<h1>Settings</h1>
+			</header>
+			<div class="content">
+				<section class="group">
+					<h2>Canary</h2>
+					<div class="setting">
+						<div>
+							Traffic on the canary<span
+								>The share of requests the new version gets before the
+								rollout.</span
+							>
+						</div>
+						<div class="ui-row">
+							<input
+								class="ui-range"
+								id="share"
+								type="range"
+								min="1"
+								max="25"
+								aria-label="Traffic on the canary"
+							/>
+							<output id="share-out"></output>
+						</div>
+					</div>
+					<div class="setting">
+						<div>
+							Watch for<span
+								>How long the canary runs before the rollout continues.</span
+							>
+						</div>
+						<div class="ui-seg" id="watch" role="tablist" aria-label="Watch for">
+							<button data-value="2">2 min</button>
+							<button data-value="5">5 min</button>
+							<button data-value="10">10 min</button>
+						</div>
+					</div>
+					<div class="setting">
+						<div>
+							Roll back without asking<span
+								>When the canary's error rate is more than twice the current
+								version's.</span
+							>
+						</div>
+						<button
+							class="switch"
+							role="switch"
+							data-name="rollback"
+							aria-label="Roll back without asking"
+						></button>
+					</div>
+				</section>
+				<section class="group">
+					<h2>Notifications</h2>
+					<div class="setting">
+						<div>
+							A canary pauses<span
+								>Posts to #deploys and pages the person who merged.</span
+							>
+						</div>
+						<button
+							class="switch"
+							role="switch"
+							data-name="paused"
+							aria-label="Notify when a canary pauses"
+						></button>
+					</div>
+					<div class="setting">
+						<div>A deploy goes live<span>Posts to #deploys.</span></div>
+						<button
+							class="switch"
+							role="switch"
+							data-name="live"
+							aria-label="Notify when a deploy goes live"
+						></button>
+					</div>
+				</section>
+				<section class="group">
+					<h2>Danger zone</h2>
+					<div class="setting">
+						<div>
+							Pause all deploys<span
+								>Merges queue up until someone resumes. Use during an
+								incident.</span
+							>
+						</div>
+						<button class="ui-btn outline danger">Pause Deploys</button>
+					</div>
+				</section>
+			</div>
+		</main>
+		<script type="module">
+			import { readState, writeState } from './app.js'
+
+			// Every control's value lives in the address, so the settings a reader changed are still
+			// there after a reload or a publish. Each list is the values a setting may have, the
+			// default first.
+			const state = readState({
+				share: ['5', ...Array.from({ length: 25 }, (_, index) => String(index + 1))],
+				watch: ['2', '5', '10'],
+				rollback: ['off', 'on'],
+				paused: ['on', 'off'],
+				live: ['off', 'on'],
+			})
+			const share = document.getElementById('share')
+			const watch = document.getElementById('watch')
+
+			function render() {
+				share.value = state.share
+				share.dispatchEvent(new Event('input'))
+				for (const button of watch.querySelectorAll('button')) {
+					button.setAttribute(
+						'aria-selected',
+						String(button.dataset.value === state.watch),
+					)
+				}
+				for (const control of document.querySelectorAll('.switch')) {
+					control.setAttribute(
+						'aria-checked',
+						String(state[control.dataset.name] === 'on'),
+					)
+				}
+			}
+
+			function set(name, value) {
+				state[name] = value
+				writeState(state)
+				render()
+			}
+
+			share.addEventListener('change', () => set('share', share.value))
+			share.addEventListener('input', () => {
+				document.getElementById('share-out').textContent = `${share.value}%`
+			})
+			watch.addEventListener('change', (event) => set('watch', event.detail.value))
+			for (const control of document.querySelectorAll('.switch')) {
+				control.addEventListener('click', () => {
+					set(control.dataset.name, state[control.dataset.name] === 'on' ? 'off' : 'on')
+				})
+			}
+			render()
+		</script>
+	</body>
+</html>

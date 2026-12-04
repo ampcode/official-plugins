@@ -1,0 +1,46 @@
+/* The game fills the frame: a line of text on top, the court in the rest. */
+html,
+body {
+	height: 100%;
+}
+body {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+}
+.hud {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	align-items: baseline;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--border);
+}
+.score {
+	margin-left: auto;
+	font-variant-numeric: tabular-nums;
+}
+.score > b {
+	margin-right: 10px;
+	font-weight: 500;
+}
+.court {
+	position: relative;
+	min-height: 0;
+}
+#game {
+	display: block;
+	width: 100%;
+	height: 100%;
+	outline: none;
+	/* The game handles touches itself, so a drag moves the paddle and not the page. */
+	touch-action: none;
+}
+#start {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+}
+#start[hidden] {
+	display: none;
+}

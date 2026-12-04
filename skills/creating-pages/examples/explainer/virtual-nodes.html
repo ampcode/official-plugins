@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Virtual nodes</title>
+		<link rel="stylesheet" href="/_amp/ui.css" />
+		<link rel="stylesheet" href="/_amp/page.css" />
+		<link rel="stylesheet" href="site.css" />
+		<script src="/_amp/ui.js"></script>
+	</head>
+	<body>
+		<nav class="page-nav">
+			<span>Consistent hashing</span>
+			<a href="index.html">The problem</a>
+			<a href="ring.html">The ring</a>
+			<a href="virtual-nodes.html" aria-current="page">Virtual nodes</a>
+		</nav>
+		<main class="page">
+			<header class="page-header">
+				<p class="page-kicker">Consistent hashing, part 3 of 3</p>
+				<h1>Many points per server <em>even out</em> the load</h1>
+				<p class="page-lede">
+					Give each server <span data-fill="points"></span> positions on the ring instead
+					of one. Its share becomes the sum of <span data-fill="points"></span> small
+					arcs, and the sums come out close to equal.
+				</p>
+			</header>
+
+			<figure class="page-wide">
+				<div class="page-stage">
+					<div class="page-controls">
+						<label>
+							Points per server
+							<input
+								class="ui-range"
+								id="points"
+								type="range"
+								min="0"
+								max="7"
+								step="1"
+							/>
+							<output id="points-out"></output>
+						</label>
+						<span
+							>Five servers. Each bar is a server's share of
+							<span data-fill="keys"></span> sample keys; an even share is
+							<span data-fill="even"></span>.</span
+						>
+					</div>
+					<div id="bars"></div>
+				</div>
+				<figcaption id="caption"></figcaption>
+			</figure>
+
+			<div class="page-stats">
+				<div class="page-stat page-accent">
+					<strong id="spread"></strong>
+					<span>busiest server compared with the idlest</span>
+					<small id="spread-detail"></small>
+				</div>
+				<div class="page-stat">
+					<strong id="moved"></strong>
+					<span>of keys move when a sixth server joins</span>
+					<small>A fair share is <span data-fill="fair"></span></small>
+				</div>
+				<div class="page-stat">
+					<strong id="donors"></strong>
+					<span>servers give keys to the new one</span>
+					<small>With one point, a single neighbor gives all of them</small>
+				</div>
+			</div>
+
+			<h2>What more points cost</h2>
+			<p>
+				Each point is one entry in the sorted list that clients search, so five servers with
+				<span data-fill="points"></span> points each is a list of
+				<span data-fill="positions"></span> positions: a few kilobytes and
+				<span data-fill="steps"></span> steps of binary search. The table shows how quickly
+				the load evens out as the list grows.
+			</p>
+			<table>
+				<thead>
+					<tr>
+						<th>Points per server</th>
+						<th class="page-num">Busiest</th>
+						<th class="page-num">Idlest</th>
+						<th class="page-num">Moved</th>
+					</tr>
+				</thead>
+				<tbody id="rows"></tbody>
+			</table>
+
+			<aside class="page-callout" data-tone="warning">
+				<strong>Even shares of keys are not even load</strong>
+				One very hot key still lands on one server. Virtual nodes spread the keys, not the
+				traffic to a single key.
+			</aside>
+
+			<nav class="page-pager">
+				<a href="ring.html" rel="prev"><small>Previous</small>The ring</a>
+			</nav>
+			<footer class="page-footer">
+				Computed in your browser from <span data-fill="keys"></span> sample keys and the
+				hash in <code>hashing.js</code>. Moved is the share of keys that change server when
+				a sixth server joins.
+			</footer>
+		</main>
+		<script type="module">
+			import {
+				KEYS,
+				POINTS,
+				fill,
+				movedShare,
+				percent,
+				readSettings,
+				ringOwners,
+				serverName,
+				writeSettings,
+			} from './hashing.js'
+
+			const SERVERS = 5
+			const CHOICES = [1, 2, 5, 10, 20, 50, 100, 200]
+			const state = readSettings({ points: POINTS })
+			const input = document.getElementById('points')
+
+			function measure(points) {
+				const before = ringOwners(SERVERS, points)
+				const after = ringOwners(SERVERS + 1, points)
+				const shares = Array.from(
+					{ length: SERVERS },
+					(_, server) =>
+						before.filter((owner) => owner === server).length / before.length,
+				)
+				return {
+					shares,
+					busiest: Math.max(...shares),
+					idlest: Math.min(...shares),
+					moved: movedShare(before, after),
+					donors: new Set(before.filter((owner, index) => owner !== after[index])).size,
+				}
+			}
+
+			let chart
+
+			function render() {
+				const points = CHOICES.includes(state.points) ? state.points : POINTS
+				const result = measure(points)
+				input.value = String(CHOICES.indexOf(points))
+				document.getElementById('points-out').textContent = String(points)
+				const items = result.shares.map((share, server) => ({
+					label: serverName(server),
+					value: share,
+					highlight: share === result.busiest,
+				}))
+				if (chart) chart.update({ items })
+				else
+					chart = ui.bars(document.getElementById('bars'), {
+						items,
+						max: 0.5,
+						sort: false,
+						mono: true,
+						format: percent,
+					})
+				const ratio =
+					result.idlest === 0 ? '∞' : `${(result.busiest / result.idlest).toFixed(1)}×`
+				document.getElementById('spread').textContent = ratio
+				document.getElementById('spread-detail').textContent =
+					`${percent(result.busiest)} against ${percent(result.idlest)} of keys`
+				document.getElementById('moved').textContent = percent(result.moved)
+				document.getElementById('donors').textContent = `${result.donors} of ${SERVERS}`
+				document.getElementById('caption').innerHTML =
+					`<strong>With ${points} ${points === 1 ? 'point' : 'points'} per server, the busiest server holds ${percent(result.busiest)} of keys and the idlest ${percent(result.idlest)}.</strong> ` +
+					'Drag the slider to 1 to see the ring from part 2.'
+				for (const row of document.querySelectorAll('#rows tr')) {
+					row.classList.toggle('page-accent', Number(row.dataset.points) === points)
+				}
+			}
+
+			document.getElementById('rows').replaceChildren(
+				...CHOICES.map((points) => {
+					const result = measure(points)
+					const row = document.createElement('tr')
+					row.dataset.points = String(points)
+					for (const [index, text] of [
+						String(points),
+						percent(result.busiest),
+						percent(result.idlest),
+						percent(result.moved),
+					].entries()) {
+						const cell = document.createElement('td')
+						if (index > 0) cell.className = 'page-num'
+						cell.textContent = text
+						row.append(cell)
+					}
+					return row
+				}),
+			)
+			fill({
+				keys: KEYS.length.toLocaleString('en-US'),
+				points: POINTS,
+				positions: (SERVERS * POINTS).toLocaleString('en-US'),
+				steps: Math.ceil(Math.log2(SERVERS * POINTS)),
+				even: percent(1 / SERVERS),
+				fair: percent(1 / (SERVERS + 1)),
+			})
+			input.addEventListener('input', () => {
+				state.points = CHOICES[Number(input.value)]
+				writeSettings(state)
+				render()
+			})
+			render()
+		</script>
+	</body>
+</html>

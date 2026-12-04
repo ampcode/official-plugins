@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Deploys</title>
+		<link rel="stylesheet" href="/_amp/ui.css" />
+		<link rel="stylesheet" href="app.css" />
+		<script src="/_amp/ui.js"></script>
+	</head>
+	<body>
+		<nav class="side">
+			<div class="brand"><i data-icon="rocket"></i><span>Example Deploys</span></div>
+			<a href="index.html" aria-current="page"><i data-icon="list" class="sm"></i>Deploys</a>
+			<a href="settings.html"><i data-icon="settings" class="sm"></i>Settings</a>
+			<div class="who"><span class="ui-avatar">MK</span>Mika Kowalski</div>
+		</nav>
+		<main class="main">
+			<header class="bar">
+				<h1>Deploys</h1>
+				<div class="ui-seg" id="show" role="tablist" aria-label="Show">
+					<button data-value="all">All</button>
+					<button data-value="attention">Needs attention</button>
+				</div>
+				<button class="ui-btn primary"><i data-icon="rocket"></i>Deploy main</button>
+			</header>
+			<div class="content">
+				<table class="ui-table rows">
+					<thead>
+						<tr>
+							<th>Change</th>
+							<th>Status</th>
+							<th class="wide">Service</th>
+							<th class="num wide">Took</th>
+							<th class="num">Started</th>
+						</tr>
+					</thead>
+					<tbody id="rows"></tbody>
+				</table>
+				<p class="ui-caption">Example data. Each row opens its deploy.</p>
+			</div>
+		</main>
+		<script type="module">
+			import { DEPLOYS, readState, statusHTML, writeState } from './app.js'
+
+			const state = readState({ show: ['all', 'attention'] })
+			const control = document.getElementById('show')
+
+			document.getElementById('rows').innerHTML = DEPLOYS.map(
+				(deploy) => `
+					<tr ${deploy.state === 'live' ? '' : 'data-attention'}>
+						<td><a href="deploy.html#id=${deploy.id}">${deploy.title}<span>#${deploy.id} by ${deploy.author}</span></a></td>
+						<td>${statusHTML(deploy.state)}</td>
+						<td class="wide">${deploy.service}</td>
+						<td class="num wide">${deploy.took}</td>
+						<td class="num">${deploy.started}</td>
+					</tr>`,
+			).join('')
+
+			function render() {
+				for (const button of control.querySelectorAll('button')) {
+					button.setAttribute(
+						'aria-selected',
+						String(button.dataset.value === state.show),
+					)
+				}
+				for (const row of document.querySelectorAll('.rows tbody tr')) {
+					row.hidden = state.show === 'attention' && !row.hasAttribute('data-attention')
+				}
+			}
+
+			control.addEventListener('change', (event) => {
+				state.show = event.detail.value
+				writeState(state)
+				render()
+			})
+			render()
+		</script>
+	</body>
+</html>

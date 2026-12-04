@@ -1,0 +1,310 @@
+/*
+ * The mockup's own look, shared by every screen: the app shell and the few parts Amp's view kit
+ * (/_amp/ui.css) lacks. Colors are the kit's tokens, so the screens follow the reader's theme.
+ * When you mock a real product, replace the tokens' use here with that product's own colors and
+ * type, read from its code.
+ */
+html,
+body {
+	height: 100%;
+}
+body {
+	display: grid;
+	grid-template-columns: 224px minmax(0, 1fr);
+}
+
+/* The sidebar: the product, its sections, the signed-in person. */
+.side {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px;
+	border-right: 1px solid var(--border);
+	background: var(--card);
+}
+.brand {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	height: 36px;
+	margin-bottom: 8px;
+	padding: 0 8px;
+	font-weight: 500;
+}
+.side a {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	height: 30px;
+	padding: 0 8px;
+	border-radius: 6px;
+	color: var(--muted-foreground);
+	text-decoration: none;
+}
+.side a[aria-current='page'] {
+	background: var(--muted);
+	color: var(--foreground);
+	font-weight: 500;
+}
+.side .who {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-top: auto;
+	padding: 8px;
+	color: var(--muted-foreground);
+	font-size: 12px;
+}
+@media (hover: hover) {
+	.side a:hover {
+		color: var(--foreground);
+	}
+}
+
+/* The screen: a bar with its title and actions, then its content. */
+.main {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: auto;
+}
+.bar {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	flex: none;
+	gap: 12px;
+	align-items: center;
+	min-height: 52px;
+	padding: 8px 28px;
+	border-bottom: 1px solid var(--border);
+	background: var(--background);
+}
+.bar h1 {
+	margin-right: auto;
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.bar h1 > a {
+	color: var(--muted-foreground);
+	font-weight: 400;
+	text-decoration: none;
+}
+.content {
+	display: grid;
+	gap: 28px;
+	width: 100%;
+	max-width: 920px;
+	padding: 24px 28px 64px;
+}
+
+/* A table whose rows open a screen. */
+.rows td {
+	padding-block: 10px;
+	vertical-align: middle;
+}
+.rows td:not(:first-child) {
+	white-space: nowrap;
+}
+.rows td:first-child a {
+	display: grid;
+	color: inherit;
+	text-decoration: none;
+}
+.rows td:first-child a > span {
+	color: var(--muted-foreground);
+	font-size: 12px;
+}
+.rows tr[hidden] {
+	display: none;
+}
+@media (hover: hover) {
+	.rows tbody tr:hover {
+		background: var(--card);
+	}
+}
+
+/* The steps of one deploy, in order, each with its state. */
+.steps {
+	display: grid;
+	padding: 0;
+	list-style: none;
+}
+.steps > li {
+	position: relative;
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr) auto;
+	gap: 2px 12px;
+	padding-bottom: 20px;
+}
+.steps > li:not(:last-child)::before {
+	position: absolute;
+	top: 22px;
+	bottom: 2px;
+	left: 9.5px;
+	width: 1px;
+	background: var(--border);
+	content: '';
+}
+.steps > li > .ui-icon {
+	margin-top: 2px;
+	color: var(--muted-foreground);
+}
+.steps > li[data-state='done'] > .ui-icon {
+	color: var(--success);
+}
+.steps > li[data-state='failed'] > .ui-icon {
+	color: var(--destructive);
+}
+.steps > li[data-state='waiting'] {
+	color: var(--muted-foreground);
+}
+.steps > li > b {
+	font-weight: 500;
+}
+.steps > li > time {
+	color: var(--muted-foreground);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.steps > li > p {
+	grid-column: 2 / -1;
+	color: var(--muted-foreground);
+}
+.steps > li > .decision {
+	grid-column: 2 / -1;
+}
+.decision {
+	display: grid;
+	gap: 12px;
+	margin-top: 8px;
+	padding: 16px;
+	border-radius: 10px;
+	background: var(--background);
+	box-shadow:
+		0 0 0 1px var(--border),
+		0 4px 12px -6px rgb(0 0 0 / 0.16);
+	color: var(--foreground);
+}
+.decision dl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 32px;
+	margin: 0;
+}
+.decision dt {
+	color: var(--muted-foreground);
+	font-size: 12px;
+}
+.decision dd {
+	margin: 0;
+}
+
+/* Settings: a label and what it means on the left, its control on the right. */
+.group {
+	display: grid;
+	gap: 0;
+}
+.group > h2 {
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--border);
+	font-size: 13px;
+	font-weight: 500;
+}
+.setting {
+	display: flex;
+	gap: 12px 32px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 0;
+	border-bottom: 1px solid var(--border);
+}
+.setting > div:first-child {
+	display: grid;
+	min-width: 0;
+}
+.setting > div:first-child > span {
+	color: var(--muted-foreground);
+	font-size: 12px;
+}
+.setting output {
+	min-width: 2.5em;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+.switch {
+	position: relative;
+	width: 40px;
+	height: 24px;
+	flex: none;
+	border: 0;
+	border-radius: 999px;
+	background: color-mix(in oklab, var(--foreground) 22%, transparent);
+	cursor: pointer;
+	transition: background 150ms ease-out;
+}
+.switch::after {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--background);
+	content: '';
+	transition: transform 150ms ease-out;
+}
+.switch[aria-checked='true'] {
+	background: var(--foreground);
+}
+.switch[aria-checked='true']::after {
+	transform: translateX(16px);
+}
+.switch:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 2px;
+}
+
+/* On a phone, the sidebar is a row of links above the screen. */
+@media (max-width: 720px) {
+	body {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+	.side {
+		flex-direction: row;
+		align-items: center;
+		overflow-x: auto;
+		border-right: 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.brand {
+		margin: 0 8px 0 0;
+	}
+	.brand > span,
+	.side .who {
+		display: none;
+	}
+	.bar,
+	.content {
+		padding-inline: 16px;
+	}
+	.rows .wide {
+		display: none;
+	}
+	/* A wide control goes under its label; a switch stays beside it. */
+	.setting:not(:has(> .switch)) {
+		flex-wrap: wrap;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.switch,
+	.switch::after {
+		transition: none;
+	}
+}

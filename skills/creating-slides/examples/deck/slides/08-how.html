@@ -1,0 +1,48 @@
+<section>
+	<header>
+		<p class="deck-kicker">How it works</p>
+		<h2>A change now reaches 5% of traffic before it reaches everyone</h2>
+	</header>
+	<!-- A diagram in inline SVG: one box per part, one line per hand-off, the path the slide is about in the accent color. -->
+	<svg
+		class="deck-chart deck-fill"
+		viewBox="0 0 1104 300"
+		role="img"
+		aria-label="Merge, build with cache, canary at 5 percent, then full rollout or rollback"
+	>
+		<rect class="deck-node" x="0" y="100" width="200" height="100" rx="14" />
+		<text class="deck-label" x="100" y="146" text-anchor="middle">Merge</text>
+		<text x="100" y="174" text-anchor="middle">to main</text>
+
+		<path class="deck-edge" d="M200 150H276" />
+		<path class="deck-arrow" d="M290 150l-16 -8v16z" />
+
+		<rect class="deck-node" x="290" y="100" width="220" height="100" rx="14" />
+		<text class="deck-label" x="400" y="146" text-anchor="middle">Build and test</text>
+		<text x="400" y="174" text-anchor="middle">6 min, cached</text>
+
+		<path class="deck-edge deck-accent" d="M510 150H586" />
+		<path class="deck-arrow deck-accent" d="M600 150l-16 -8v16z" />
+
+		<rect class="deck-node deck-accent" x="600" y="100" width="220" height="100" rx="14" />
+		<text class="deck-label deck-accent" x="710" y="146" text-anchor="middle">Canary</text>
+		<text x="710" y="174" text-anchor="middle">5% of traffic, 2 min</text>
+
+		<path class="deck-edge" d="M820 130C860 130 860 60 890 60" />
+		<path class="deck-arrow" d="M904 60l-16 -8v16z" />
+		<path class="deck-edge" d="M820 170C860 170 860 240 890 240" />
+		<path class="deck-arrow" d="M904 240l-16 -8v16z" />
+
+		<rect class="deck-node" x="904" y="20" width="200" height="80" rx="14" />
+		<text class="deck-label" x="1004" y="56" text-anchor="middle">Full rollout</text>
+		<text x="1004" y="82" text-anchor="middle">error rate holds</text>
+
+		<rect class="deck-node" x="904" y="200" width="200" height="80" rx="14" />
+		<text class="deck-label" x="1004" y="236" text-anchor="middle">Roll back</text>
+		<text x="1004" y="262" text-anchor="middle">error rate rises</text>
+	</svg>
+	<footer>
+		The canary step replaced a 30-minute staged rollout. Source: pipeline configuration,
+		September 2026. Example figures.
+	</footer>
+</section>

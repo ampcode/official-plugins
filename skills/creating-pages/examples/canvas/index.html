@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Rally</title>
+		<link rel="stylesheet" href="/_amp/ui.css" />
+		<link rel="stylesheet" href="game.css" />
+	</head>
+	<body>
+		<header class="hud">
+			<div class="ui-title">Rally</div>
+			<div class="ui-muted">Keep the ball up. Move with the pointer or the arrow keys.</div>
+			<div class="score">
+				<span class="ui-label">Returns</span> <b id="score">0</b>
+				<span class="ui-label">Best</span> <b id="best">0</b>
+			</div>
+		</header>
+		<main class="court">
+			<canvas id="game" tabindex="0" aria-label="Rally: a ball and a paddle"></canvas>
+			<button class="ui-btn primary" id="start">Play</button>
+		</main>
+		<script type="module" src="game.js"></script>
+	</body>
+</html>

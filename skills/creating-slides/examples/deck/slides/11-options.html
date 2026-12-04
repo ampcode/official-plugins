@@ -1,0 +1,34 @@
+<section>
+	<header>
+		<p class="deck-kicker">Decision</p>
+		<h2>A second cache region costs less than one bad week without it</h2>
+	</header>
+	<div class="deck-split">
+		<div class="deck-card">
+			<p class="deck-index">Option A</p>
+			<h3>Keep one region</h3>
+			<p class="deck-muted deck-small">
+				No new work. An outage in that region returns every deploy to 38 minutes until it
+				ends.
+			</p>
+			<p>
+				<span class="deck-tag" data-tone="bad"
+					>About 200 engineer hours lost per outage day</span
+				>
+			</p>
+		</div>
+		<div class="deck-card deck-accent">
+			<p class="deck-index">Option B, recommended</p>
+			<h3>Add a second region</h3>
+			<p class="deck-muted deck-small">
+				Two engineers for six weeks, then 4% more cache cost. Deploys stay at 9 minutes
+				through a regional outage.
+			</p>
+			<p><span class="deck-tag" data-tone="good">480 engineer hours, once</span></p>
+		</div>
+	</div>
+	<footer>
+		Hours lost: 84 engineers, 5 deploys each per outage day, 29 more minutes per deploy. Example
+		figures.
+	</footer>
+</section>

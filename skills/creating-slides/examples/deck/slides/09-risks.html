@@ -1,0 +1,37 @@
+<section>
+	<header>
+		<p class="deck-kicker">Risks</p>
+		<h2>One risk needs a decision this quarter</h2>
+	</header>
+	<table>
+		<thead>
+			<tr>
+				<th>Risk</th>
+				<th>What happens</th>
+				<th>Status</th>
+				<th class="deck-num">Cost to fix</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr class="deck-accent">
+				<td>Single cache region</td>
+				<td>An outage there returns deploys to 38 minutes</td>
+				<td><span class="deck-tag" data-tone="bad">Needs a decision</span></td>
+				<td class="deck-num">2 engineers, 6 weeks</td>
+			</tr>
+			<tr>
+				<td>Canary covers 5% of traffic</td>
+				<td>A bug in a rare path can pass the canary</td>
+				<td><span class="deck-tag" data-tone="warn">Watching</span></td>
+				<td class="deck-num">1 engineer, 2 weeks</td>
+			</tr>
+			<tr>
+				<td>Flaky tests retried silently</td>
+				<td>Real failures hide behind retries</td>
+				<td><span class="deck-tag" data-tone="good">Fix in progress</span></td>
+				<td class="deck-num">Planned for October</td>
+			</tr>
+		</tbody>
+	</table>
+	<footer>Source: platform risk register, September 2026. Example entries.</footer>
+</section>

@@ -1,0 +1,50 @@
+<section>
+	<header>
+		<p class="deck-kicker">Adoption</p>
+		<h2>Deploys doubled within six weeks of the switch</h2>
+	</header>
+	<div class="deck-split deck-wide deck-fill">
+		<div>
+			<p>Every team moved to the new pipeline in the week of <strong>August 3</strong>.</p>
+			<p class="deck-muted deck-small">
+				Weekly deploys per team were flat near 5 before the switch and have stayed above 11
+				since mid-September.
+			</p>
+		</div>
+		<!--
+			A line chart in inline SVG, drawn in viewBox units that match its size on the stage.
+			Plot area: x 40..680, y 30..330. x = 40 + week × 53.33 (weeks 0..12). y = 330 − deploys × 21.43 (0..14).
+		-->
+		<svg
+			class="deck-chart"
+			viewBox="0 0 680 380"
+			role="img"
+			aria-label="Weekly deploys per team, July to September"
+		>
+			<path class="deck-grid" d="M40 330H680M40 222.9H680M40 115.7H680" />
+			<text x="28" y="336" text-anchor="end">0</text>
+			<text x="28" y="229" text-anchor="end">5</text>
+			<text x="28" y="122" text-anchor="end">10</text>
+			<text x="40" y="364">Jul 6</text>
+			<text x="360" y="364" text-anchor="middle">Aug 17</text>
+			<text x="680" y="364" text-anchor="end">Sep 28</text>
+			<!-- The switch, at week 4. -->
+			<path class="deck-grid" stroke-dasharray="4 6" d="M253.3 30V330" />
+			<text x="263" y="46">Switch, Aug 3</text>
+			<path
+				class="deck-area"
+				d="M40 330L40 218.6L93.3 214.3L146.7 220.7L200 212.1L253.3 207.9L306.7 175.7L360 145.7L413.3 122.1L466.7 102.9L520 92.1L573.3 87.9L626.7 85.7L680 85.7L680 330Z"
+			/>
+			<path
+				class="deck-series deck-accent"
+				d="M40 218.6L93.3 214.3L146.7 220.7L200 212.1L253.3 207.9L306.7 175.7L360 145.7L413.3 122.1L466.7 102.9L520 92.1L573.3 87.9L626.7 85.7L680 85.7"
+			/>
+			<circle class="deck-dot deck-accent" cx="680" cy="85.7" r="7" />
+			<text class="deck-label deck-accent" x="680" y="62" text-anchor="end">
+				11.4 per week
+			</text>
+			<text class="deck-label" x="40" y="198">5.2</text>
+		</svg>
+	</div>
+	<footer>Source: deploy log, weekly mean across 14 teams. Example figures.</footer>
+</section>

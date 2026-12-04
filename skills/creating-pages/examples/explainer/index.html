@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>The problem</title>
+		<link rel="stylesheet" href="/_amp/ui.css" />
+		<link rel="stylesheet" href="/_amp/page.css" />
+		<link rel="stylesheet" href="site.css" />
+		<script src="/_amp/ui.js"></script>
+	</head>
+	<body>
+		<nav class="page-nav">
+			<span>Consistent hashing</span>
+			<a href="index.html" aria-current="page">The problem</a>
+			<a href="ring.html">The ring</a>
+			<a href="virtual-nodes.html">Virtual nodes</a>
+		</nav>
+		<main class="page">
+			<header class="page-header">
+				<p class="page-kicker">Consistent hashing, part 1 of 3</p>
+				<h1>Adding one cache server should not <em>empty the cache</em></h1>
+				<p class="page-lede">
+					The usual way to spread keys over servers moves most of them when the number of
+					servers changes. Consistent hashing moves only the keys the new server takes
+					over.
+				</p>
+			</header>
+
+			<p>
+				A cache cluster has to decide which server holds each key. The simplest rule is to
+				hash the key and divide by the number of servers: the remainder is the server. It
+				spreads keys evenly, and every client computes the same answer without asking
+				anyone.
+			</p>
+			<p>
+				The rule breaks the day the cluster grows. The divisor changes, so nearly every
+				remainder changes with it, and a key that was on one server is now looked up on
+				another, where it is missing. The cache is full, and almost every request misses.
+			</p>
+
+			<figure class="page-wide">
+				<div class="page-stage">
+					<div class="page-controls">
+						<label>
+							Servers before
+							<input
+								class="ui-range"
+								id="servers"
+								type="range"
+								min="2"
+								max="12"
+								step="1"
+							/>
+							<output id="servers-out"></output>
+						</label>
+						<span
+							>Each dot is one of <span data-fill="keys"></span> sample keys. A
+							colored dot changed server.</span
+						>
+					</div>
+					<div class="pair">
+						<div>
+							<h3>
+								<b id="modulo-share"></b>moved with modulo
+								<span id="modulo-rule"></span>
+							</h3>
+							<div
+								class="dots"
+								id="modulo-dots"
+								role="img"
+								aria-label="Keys that moved with modulo placement"
+							></div>
+						</div>
+						<div>
+							<h3>
+								<b id="ring-share"></b>moved on a ring
+								<span>with <span data-fill="points"></span> points per server</span>
+							</h3>
+							<div
+								class="dots"
+								id="ring-dots"
+								role="img"
+								aria-label="Keys that moved on a hash ring"
+							></div>
+						</div>
+					</div>
+				</div>
+				<figcaption id="caption"></figcaption>
+			</figure>
+
+			<h2>Why modulo moves almost everything</h2>
+			<p>
+				A key keeps its server only when its hash leaves the same remainder for both
+				divisors. Going from <span class="page-num" data-fill="servers"></span> servers to
+				<span class="page-num" data-fill="servers-after"></span>, that is true for about one
+				hash in <span class="page-num" data-fill="servers-after"></span>, so about
+				<strong class="page-num" data-fill="modulo-expected"></strong> of keys should move,
+				and the figure counts <span class="page-num" data-fill="modulo-share"></span>. The
+				larger the cluster, the worse it gets.
+			</p>
+			<p>
+				The best any rule can do is move
+				<strong class="page-num" data-fill="ideal"></strong>: the new server has to take its
+				fair share from somewhere. A hash ring gets close to that number, and the next two
+				parts show how.
+			</p>
+
+			<div class="page-cards page-wide">
+				<a class="page-card" href="ring.html">
+					<p class="page-kicker">Part 2</p>
+					<h3>The ring</h3>
+					<p>
+						Place servers and keys on one circle. A new server takes over one arc, and
+						nothing else moves.
+					</p>
+				</a>
+				<a class="page-card" href="virtual-nodes.html">
+					<p class="page-kicker">Part 3</p>
+					<h3>Virtual nodes</h3>
+					<p>
+						One point per server leaves the load uneven.
+						<span data-fill="points"></span> points per server even it out.
+					</p>
+				</a>
+			</div>
+
+			<nav class="page-pager">
+				<a href="ring.html" rel="next"><small>Next</small>The ring</a>
+			</nav>
+			<footer class="page-footer">
+				The figures on these pages are computed in your browser from
+				<span data-fill="keys"></span> sample keys and the hash in <code>hashing.js</code>.
+				Other keys give slightly different numbers.
+			</footer>
+		</main>
+		<script type="module">
+			import {
+				KEYS,
+				POINTS,
+				fill,
+				moduloOwners,
+				movedShare,
+				percent,
+				readSettings,
+				ringOwners,
+				writeSettings,
+			} from './hashing.js'
+
+			const state = readSettings({ servers: 4 })
+			const input = document.getElementById('servers')
+
+			function dots(element, before, after) {
+				element.replaceChildren(
+					...before.map((server, index) => {
+						const dot = document.createElement('i')
+						if (server !== after[index]) dot.className = 'moved'
+						return dot
+					}),
+				)
+			}
+
+			function render() {
+				const { servers } = state
+				const modulo = [moduloOwners(servers), moduloOwners(servers + 1)]
+				const ring = [ringOwners(servers, POINTS), ringOwners(servers + 1, POINTS)]
+				const moduloShare = movedShare(...modulo)
+				const ringShare = movedShare(...ring)
+				input.value = String(servers)
+				document.getElementById('servers-out').textContent = `${servers} → ${servers + 1}`
+				document.getElementById('modulo-share').textContent = percent(moduloShare)
+				document.getElementById('ring-share').textContent = percent(ringShare)
+				document.getElementById('modulo-rule').textContent =
+					`hash % ${servers} becomes hash % ${servers + 1}`
+				dots(document.getElementById('modulo-dots'), ...modulo)
+				dots(document.getElementById('ring-dots'), ...ring)
+				document.getElementById('caption').innerHTML =
+					`<strong>Adding server ${servers + 1} moves ${percent(moduloShare)} of keys with modulo and ${percent(ringShare)} on a ring.</strong> ` +
+					`The new server's fair share is ${percent(1 / (servers + 1))}, so the ring moves about as few keys as any rule could.`
+				fill({
+					keys: KEYS.length.toLocaleString('en-US'),
+					points: POINTS,
+					servers,
+					'servers-after': servers + 1,
+					'modulo-expected': percent(servers / (servers + 1)),
+					'modulo-share': percent(moduloShare),
+					ideal: percent(1 / (servers + 1)),
+				})
+			}
+
+			input.addEventListener('input', () => {
+				state.servers = Number(input.value)
+				writeSettings(state)
+				render()
+			})
+			render()
+		</script>
+	</body>
+</html>

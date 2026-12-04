@@ -1,0 +1,11 @@
+/*
+ * This deck's own look. The kit (/_amp/deck.css) has the layout and type; set its variables here
+ * and add only what the kit lacks. Both themes need an accent that reads on the background.
+ * These two values are the kit's defaults: replace them with the deck's own color.
+ */
+:root {
+	--deck-accent: #3a4fe0;
+}
+:root[data-amp-theme='dark'] {
+	--deck-accent: #8f9dff;
+}

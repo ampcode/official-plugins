@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Deploy</title>
+		<link rel="stylesheet" href="/_amp/ui.css" />
+		<link rel="stylesheet" href="app.css" />
+		<script src="/_amp/ui.js"></script>
+	</head>
+	<body>
+		<nav class="side">
+			<div class="brand"><i data-icon="rocket"></i><span>Example Deploys</span></div>
+			<a href="index.html" aria-current="page"><i data-icon="list" class="sm"></i>Deploys</a>
+			<a href="settings.html"><i data-icon="settings" class="sm"></i>Settings</a>
+			<div class="who"><span class="ui-avatar">MK</span>Mika Kowalski</div>
+		</nav>
+		<main class="main">
+			<header class="bar">
+				<h1><a href="index.html">Deploys /</a> <span id="title"></span></h1>
+				<span class="ui-status" id="status"></span>
+			</header>
+			<div class="content">
+				<ol class="steps" id="steps"></ol>
+				<p class="ui-caption">
+					Example data. The buttons change the deploy's state.
+					<button class="ui-btn sm" id="reset">Reset</button>
+				</p>
+			</div>
+		</main>
+		<script type="module">
+			import { DEPLOYS, STATUS, readState, writeState } from './app.js'
+
+			// `id` is the deploy the screen shows. `state` is the state the reader put it in with the
+			// buttons; `own` shows the deploy as the list has it. The list's first deploy is the state
+			// the design has to get right: the canary found a problem and the deploy waits for a person.
+			const state = readState({
+				id: DEPLOYS.map((deploy) => String(deploy.id)),
+				state: ['own', ...Object.keys(STATUS)],
+			})
+			const deploy = DEPLOYS.find((each) => String(each.id) === state.id)
+			const { canary } = deploy
+
+			const decision = `
+				<div class="decision ui-enter">
+					<div><b>Errors rose on the canary, so the rollout is paused.</b> 5% of traffic is on the new version.</div>
+					<dl>
+						<div><dt>Error rate, canary</dt><dd class="ui-big">${canary.rate}</dd></div>
+						<div><dt>Error rate, current version</dt><dd class="ui-big">${canary.baseline}</dd></div>
+						<div><dt>Most common error</dt><dd class="ui-big ui-mono">${canary.error}</dd></div>
+					</dl>
+					<div class="ui-row">
+						<button class="ui-btn primary" data-go="rolled-back">Roll Back</button>
+						<button class="ui-btn outline" data-go="live">Continue Rollout</button>
+					</div>
+				</div>`
+
+			function steps(shown) {
+				const compared = `<p>Error rate ${canary.rate} against ${canary.baseline} on the current version.</p>`
+				const last = {
+					paused: ['waiting', 'clock', 'Rollout', '', '<p>Waits for the canary.</p>'],
+					'rolled-back': [
+						'done',
+						'circle-check',
+						'Rolled back',
+						'28s',
+						`<p>All traffic is on the previous version, #${deploy.id - 1}.</p>`,
+					],
+					live: [
+						'done',
+						'circle-check',
+						'Rollout',
+						'40s',
+						'<p>All traffic is on this version.</p>',
+					],
+				}[shown]
+				return [
+					[
+						'done',
+						'circle-check',
+						'Merged to main',
+						'',
+						`<p>#${deploy.id} by ${deploy.author}</p>`,
+					],
+					[
+						'done',
+						'circle-check',
+						'Build and test',
+						deploy.build,
+						'<p>Dependencies came from the cache. 8 test shards passed.</p>',
+					],
+					shown === 'paused'
+						? ['failed', 'circle-alert', 'Canary', '2m 00s', decision]
+						: [
+								canary.rate === canary.baseline ? 'done' : 'failed',
+								canary.rate === canary.baseline ? 'circle-check' : 'circle-x',
+								'Canary',
+								'2m 00s',
+								compared,
+							],
+					last,
+				]
+			}
+
+			function render() {
+				const shown = state.state === 'own' ? deploy.state : state.state
+				const status = document.getElementById('status')
+				status.dataset.tone = STATUS[shown].tone
+				status.innerHTML = `<span class="ui-dot"></span>${STATUS[shown].label}`
+				document.getElementById('steps').innerHTML = steps(shown)
+					.map(
+						([step, icon, name, took, body]) =>
+							`<li data-state="${step}"><i data-icon="${icon}"></i><b>${name}</b><time>${took}</time>${body}</li>`,
+					)
+					.join('')
+			}
+
+			document.title = `Deploy #${deploy.id}`
+			document.getElementById('title').textContent = deploy.title
+			document.addEventListener('click', (event) => {
+				const next =
+					event.target.closest('[data-go]')?.dataset.go ??
+					(event.target.closest('#reset') ? 'own' : null)
+				if (!next) return
+				state.state = next
+				writeState(state)
+				render()
+			})
+			render()
+		</script>
+	</body>
+</html>
