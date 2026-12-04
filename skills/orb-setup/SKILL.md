@@ -139,25 +139,34 @@ current shell. Start a new non-interactive login shell with the repository root 
 directory and verify the environment there; that is the environment Amp and supervised services
 must receive later.
 
-### 3. Persist complete development environments
+### 3. Persist the environment
 
 Installing a tool or making the current setup process work is not enough: Amp starts afterward,
-and supervised orb services start in separate non-interactive login shells. If the repository
-depends on a development shell, make its complete environment available there too (including
-variables such as `NODE_PATH` and build-tool paths), not just a few symlinked binaries.
+and agent shells, plugins, and supervised orb services run in separate processes.
 
-Use an idempotent, repository-scoped, recursion-guarded hook in `~/.bash_profile` when the
-environment manager supports exporting its environment. Prefer injecting exports into the current
-login shell over wrapping Amp or every service in another supervisor process. For Nix, use
-`nix print-dev-env` rather than `nix develop` in the hook so activation does not spawn a nested
-shell or supervisor process. For example:
+Set environment variables with fixed values, such as config file paths, project IDs, and tool
+flags, as project environment variables (`manage_amp` topic `environment_variables`,
+`scope: project`), or as project secrets when sensitive. Write paths in the home directory with
+`$HOME`, such as `$HOME/.config/tool.json`; Amp expands it in each orb, including macOS orbs. Do not
+export these variables from shell profiles. Amp writes them to `~/.env` on every orb start and
+every `amp orb restart-processes`, and from there they reach the Amp executor and the shells and
+plugins it starts, login shells, and supervised services. Setup receives them as well.
+
+Shell startup files that setup writes do not survive a shared project snapshot: Amp resets
+`~/.bashrc`, `~/.bash_profile`, `~/.profile`, `~/.bash_login`, and `~/.bash_logout` and keeps only
+the directories they add to `PATH`. Adding a `PATH` directory from setup is enough. Write anything
+else a profile must run from `.agents/resume`, guarded by a marker so repeated runs add it once.
+
+If the repository depends on a development shell, make its complete environment available
+(including variables such as `NODE_PATH` and build-tool paths), not just a few symlinked binaries.
+Use an idempotent, repository-scoped, recursion-guarded hook in `~/.bash_profile`, written from
+`.agents/resume`, when the environment manager supports exporting its environment. Prefer
+injecting exports into the current login shell over wrapping Amp or every service in another
+supervisor process. For Nix, use `nix print-dev-env` rather than `nix develop` in the hook so
+activation does not spawn a nested shell or supervisor process. For example, in `.agents/resume`:
 
 ```bash
 nix_profile="$HOME/.nix-profile"
-# The installer cannot update this running script's environment.
-# shellcheck disable=SC1091
-source "$nix_profile/etc/profile.d/nix.sh"
-
 repo_root="$(cd "$(dirname "$BASH_SOURCE")/.." && pwd)"
 profile_marker="# my-project Nix development shell"
 if ! grep -Fqx "$profile_marker" "$HOME/.bash_profile" 2>/dev/null; then
