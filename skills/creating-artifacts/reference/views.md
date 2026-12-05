@@ -35,7 +35,7 @@ Looking right is the easy part. Views fail far more often because the chart does
 
 ## The frame
 
-- The view is as wide as the reply column: about 720px on desktop and 360px on phones. Design for both.
+- The view fills the thread pane (the full window or pane width on desktop, down to about 360px on phones) and the full Artifacts panel. Let layouts use the available width rather than wrapping the view in a narrow `max-width`, and reflow cleanly for phones.
 - Its height fits the document, so the whole view shows in the reply without scrolling inside it, and the reader can open it full screen. Aim for under 600px; past that, cut or split it into two views. Never size anything from the frame's height (`vh` units, `height: 100%` on `html` or `body`): the frame grows to fit the page, so such a page keeps growing.
 - There is no network: every request is blocked. Inline all CSS, JS, images (as data URLs), and data. Chart libraries and web fonts cannot load.
 - There are no popups, storage, or form submission. Clicks on `http(s)` links ask the reader first. Hover, clicks, and keys work inside the frame. Nothing can draw outside it.
