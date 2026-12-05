@@ -1,6 +1,6 @@
 ---
 name: deploying-boxes
-description: Deploys websites and tools as named deployments on an always-on Amp Box with `amp boxes deploy`, manages their secrets, sets a Box's daily run schedule and starts or stops it to save costs, renames a Box, shows its projected monthly cost, starts threads on a deployment's live release, makes a deployment private to the Box's owner or workspace, adds Amp's review widget to an app's pages, serves an app on the owner's own domain, and adds Sign in with Amp to an app, with a bundled SvelteKit starter. Use for first deploys, redeploys, adding another app to a Box, creating personal or workspace Boxes and choosing their size, questions about what a Box costs, running a Box only during certain hours, renaming a Box, failed or stuck Box deploys, live production work on a Box, building an app with Amp login, limiting who can open an app, adding the review or feedback widget to a Box app, or giving a Box app a custom domain or moving a thread portal's custom hostname to a Box. Boxes were formerly called perma-orbs.
+description: Deploys websites and tools as named deployments on an always-on Amp Box with `amp boxes deploy`, manages their secrets, sets a Box's run schedule (daily or on chosen weekdays) and starts or stops it, also for a set time, to save costs, renames a Box, shows its projected monthly cost, starts threads on a deployment's live release, makes a deployment private to the Box's owner or workspace, adds Amp's review widget to an app's pages, serves an app on the owner's own domain, and adds Sign in with Amp to an app, with a bundled SvelteKit starter. Use for first deploys, redeploys, adding another app to a Box, creating personal or workspace Boxes and choosing their size, questions about what a Box costs, running a Box only during certain hours, renaming a Box, failed or stuck Box deploys, live production work on a Box, building an app with Amp login, limiting who can open an app, adding the review or feedback widget to a Box app, or giving a Box app a custom domain or moving a thread portal's custom hostname to a Box. Boxes were formerly called perma-orbs.
 metadata:
   feature: boxes
 ---
@@ -160,7 +160,8 @@ If the refusal instead says the files "differ from what was deployed", the local
 
 ## Investigate a failed or stuck deploy
 
-- If a deploy or `amp boxes exec` fails because the Box is stopped, its message says why (its schedule, someone stopped it, or its payer ran out of credits). Do not change or clear the user's schedule to get around it. Ask the user whether to run `amp boxes start <namespace>/<box>`, wait about a minute, and retry.
+- A deploy to a Box its schedule stopped starts the Box, waits up to 3 minutes for it to boot, and keeps it running for 15 minutes, or longer while the deploy runs; then the schedule stops it again. `amp boxes exec` does not start a Box.
+- If a deploy or `amp boxes exec` fails because the Box is stopped, its message says why (its schedule, someone stopped it, or its payer ran out of credits). Do not change or clear the user's schedule to get around it. Ask the user whether to run `amp boxes start <namespace>/<box>`, or `amp boxes start <namespace>/<box> --for 1h` to keep it on only for a while, wait about a minute, and retry.
 
 - Run `amp boxes deployments <namespace>/<box>` to see each deployment's status, error, ID, port, and deployed commit.
 - Run one deploy of a deployment at a time; a second deploy or an undeploy is refused while an attempt is active. Ctrl+C cancels a running deploy: it stops after the current step, switches back to the previous release if the Box already switched, and records the attempt as failed; a second Ctrl+C exits at once. A deploy whose CLI was killed stops blocking about 2 minutes after the CLI last checked in, and the refusal says how long is left. To end a deploy sooner, including one still running elsewhere, run `amp boxes cancel-deploy <namespace>/<box> <deployment>`.
@@ -170,23 +171,25 @@ If the refusal instead says the files "differ from what was deployed", the local
 
 ## Run on a schedule
 
-A Box runs all the time unless it has a daily run window. Outside the window Amp stops the VM, and the payer pays only while it runs. The disk and data are kept, but deployments stop serving, the runner goes offline, and threads on the Box stop until it starts again. Set a schedule only when the user asks for one or agrees to it.
+A Box runs all the time unless it has a run window. Outside the window Amp stops the VM, and the payer pays only while it runs. The disk and data are kept, but deployments stop serving, the runner goes offline, and threads on the Box stop until it starts again. Set a schedule only when the user asks for one or agrees to it.
 
 ```sh
 amp boxes schedule <namespace>/<box> --on 05:00 --off 23:00 --tz Europe/Berlin
+amp boxes schedule <namespace>/<box> --on 09:00 --off 18:00 --days mon-fri --tz Europe/Berlin
 amp boxes schedule <namespace>/<box> --clear
 amp boxes stop <namespace>/<box>
 amp boxes start <namespace>/<box>
+amp boxes start <namespace>/<box> --for 2h
 ```
 
-- `--on` and `--off` are 24-hour local times in the IANA time zone `--tz`, so the window follows daylight saving time. Use the user's own time zone; an orb's clock is UTC, so ask the user when you do not know theirs. An `--off` earlier than `--on` runs overnight. There is one window per Box, the same every day.
+- `--on` and `--off` are 24-hour local times in the IANA time zone `--tz`, so the window follows daylight saving time. Use the user's own time zone; an orb's clock is UTC, so ask the user when you do not know theirs. An `--off` earlier than `--on` runs overnight and stops the next morning. `--days` limits the window to some weekdays, as a list or ranges of `mon` to `sun` such as `mon-fri`, `sat,sun`, or `fri-mon`; without it the window runs every day. A window belongs to the day it starts, so `--on 22:00 --off 06:00 --days fri` runs from Friday night to Saturday morning. There is one window per Box; a Box cannot have different hours on different days. If `amp boxes schedule --help` does not list `--days`, run `amp update`.
 - A new schedule applies within a minute: a Box outside its window stops right away. Clearing the schedule starts a Box the schedule stopped, and it then runs all the time.
-- `stop` and `start` act at once and hold until the schedule's next start or stop, so a Box started at night runs until the next stop time. Starting takes about a minute before deploys and `amp boxes exec` work again. A Box stopped because its payer ran out of credits starts only after credits are added.
+- `stop` and `start` act at once and hold until the schedule's next start or stop, so a Box started at night runs until the next stop time. `start --for <duration>` (such as `30m`, `2h`, `1h30m`, or `1d`, at most 7 days) instead keeps the Box running for that long, through any scheduled stop, and then returns it to its schedule, or stops it when it has no schedule. Any later `start` or `stop` replaces it. Starting takes about a minute before deploys and `amp boxes exec` work again. A Box stopped because its payer ran out of credits starts only after credits are added.
 - At a scheduled stop, Amp waits up to 30 minutes for running threads and deploys on the Box, then stops it anyway.
 - For a workspace Box, only its creator or a workspace admin can set the schedule or start and stop it.
-- `amp boxes show <namespace>/<box>` and `amp boxes list` return `schedule` (`start`, `stop`, `timeZone`, `nextStart`, `nextStop`) and `stopped` (`reason` is `schedule`, `manual`, or `credits`; null while it runs). Report the next start and stop in the user's time zone.
-- In a thread without a shell, such as Puck, use `manage_amp` with topic `boxes` instead: operations `list`, `set-schedule` (`box`, `start`, `stop`, `time_zone`), `clear-schedule`, `start`, and `stop`, with the same rules.
-- Each Box's page under **Boxes** shows, in its About panel, the schedule, the Box's size, why the Box is stopped, this month's charges, and the cost projected for the month under the schedule. Its menu lets a manager choose **Start Box** or **Stop Box**; the page does not edit the schedule. Point the user there for what an existing Box has cost this month and is projected to cost.
+- `amp boxes show <namespace>/<box>` and `amp boxes list` return `schedule` (`start`, `stop`, `timeZone`, `days`, `nextStart`, `nextStop`), `awakeUntil` (when a timed start or a deploy keeps it running until, or null), and `stopped` (`reason` is `schedule`, `manual`, or `credits`; null while it runs). Report the next start and stop in the user's time zone.
+- In a thread without a shell, such as Puck, use `manage_amp` with topic `boxes` instead: operations `list`, `set-schedule` (`box`, `start`, `stop`, `time_zone`, and optionally `days`), `clear-schedule`, `start` (optionally `for_minutes`), and `stop`, with the same rules.
+- Each Box's page under **Boxes** shows, in its About panel, the schedule with its weekdays, until when a timed start keeps it on, the Box's size, why the Box is stopped, this month's charges, and the cost projected for the month under the schedule. Its menu lets a manager choose **Start Box** or **Stop Box**; the page does not edit the schedule. Point the user there for what an existing Box has cost this month and is projected to cost.
 
 ## Run app commands and move files
 
