@@ -303,7 +303,7 @@ Writing to a global skills repository:
   to push it?", a destination-less "committed" or "not pushed", or git
   mechanics. After a confirmed push, tell the user where the skill was pushed
   and when it takes effect (new threads pick it up automatically; the current
-  session after `reload_skills`).
+  session after `reload_configuration`).
 - Updating or deleting a global skill works the same way: change or remove its
   `<skill-name>/` directory in the repository clone, commit, and (with
   confirmation) push. Never edit or delete `~/.cache/amp/global-skills/`; it is
@@ -313,7 +313,8 @@ Writing to a global skills repository:
 ## Reloading Skills
 
 After creating, editing, deleting, or (for global skills) pushing a skill, use
-the `reload_skills` tool so the running session picks up the change — no Amp
-restart needed. It rescans local skill directories and re-syncs global skills
-from the server. Shell commands like `amp skills list` do not reload the
+the `reload_configuration` tool so the running session picks up the change — no
+Amp restart needed. It rescans local skill directories and re-syncs global
+skills from the server (along with plugins, MCP servers, guidance, settings, and
+environment variables). Shell commands like `amp skills list` do not reload the
 running session.

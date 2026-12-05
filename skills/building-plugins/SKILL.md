@@ -15,8 +15,8 @@ The amp plugins show-docs commands tells you the exact plugin API supported by
 this version of Amp.
 
 When the `load_plugin` tool is available, use it to load a new plugin or reload one
-plugin after changing it. When the `reload_plugins` tool is available, use it to
-reload all plugins — including re-fetching global User/Workspace plugins after a
+plugin after changing it. When the `reload_configuration` tool is available, use it
+to reload all plugins — including re-fetching global User/Workspace plugins after a
 push — without restarting Amp. Otherwise, tell the user they may need to restart
 Amp before plugin changes are active.
 
@@ -159,7 +159,7 @@ surface for the whole toolset, so make it state when to use the tools.
   pushed", or git mechanics.
   After a confirmed push, say where it was published. Explain that new threads
   load the new version automatically, but existing threads do not. Offer
-  `reload_plugins` (when available) to update the current thread.
+  `reload_configuration` (when available) to update the current thread.
 - Never mix local and global plugins for the same scope in one request.
 
 ## Reporting plugin changes

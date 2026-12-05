@@ -15,7 +15,7 @@ Use the connected Gmail account to search, read, send, archive, and label email.
 
 - gmail is a built-in tool. Use the tool schema returned with this skill. Call it directly as a
   tool or from code_exec. If the tool is not described, give the access instructions below.
-  reload_mcp does not manage this tool.
+  reload_configuration does not manage this tool.
 - The user picks a Gmail access level under Settings → Integrations → Google: Read (search and
   read), Read and Organize (also archive and label), Read, Organize, and Draft (also compose;
   every send goes through a confirmation dialog), or Read, Organize, and Send (may send without

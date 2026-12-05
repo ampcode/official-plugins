@@ -13,7 +13,7 @@ Use the connected Microsoft 365 work or school account to find, read, and upload
 
 ## Access
 
-- sharepoint is a built-in tool. Use the tool schema returned with this skill: call it directly or from code_exec. If it is not described, give the access instructions below. reload_mcp does not manage it.
+- sharepoint is a built-in tool. Use the tool schema returned with this skill: call it directly or from code_exec. If it is not described, give the access instructions below. reload_configuration does not manage it.
 - It reads with Read access, and with Read and Write access also uploads files and creates folders. It cannot move, rename, delete, or share files; say so instead of trying another way.
 - It sees only what the connected account can open in SharePoint. When a file the user names is not found, it may be outside their access; say that rather than claiming it does not exist.
 - The user turns it on under Settings → Integrations & MCP → Microsoft 365 by setting SharePoint and OneDrive to Read, or to Read and Write to upload. Give the complete steps, for example: "I can't read SharePoint with the current access. Open Settings → Integrations & MCP → Microsoft 365, set SharePoint and OneDrive to Read, click Connect Microsoft (or Change Access), and approve Microsoft's consent screen. Then ask me to try again."

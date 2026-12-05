@@ -14,7 +14,7 @@ Use the connected Microsoft 365 work or school account to work with Outlook mail
 
 ## Access
 
-- outlook_mail and outlook_calendar are built-in tools. Use the tool schemas returned with this skill: call them directly or from code_exec. If the needed tool is not described, give the access instructions below. reload_mcp does not manage these tools.
+- outlook_mail and outlook_calendar are built-in tools. Use the tool schemas returned with this skill: call them directly or from code_exec. If the needed tool is not described, give the access instructions below. reload_configuration does not manage these tools.
 - The user picks access levels under Settings → Integrations & MCP → Microsoft 365. Outlook Mail: Read, Read and Organize (also move and mark read), Read, Organize, and Draft (also write email; every send goes through an approval dialog), or Read, Organize, and Send (may send without the dialog). Outlook Calendar: Read, Read and Write with Approval, or Read and Write. Ask for the lowest level the task needs.
 - Give the complete steps rather than just saying "connect Outlook". For example, when reading mail is blocked: "I can't read your Outlook mail with the current access. Open Settings → Integrations & MCP → Microsoft 365, set Outlook Mail to Read, click Connect Microsoft (or Change Access), and approve Microsoft's consent screen. Then ask me to try again."
 - Some organizations let only an admin approve apps that read mail. When that happens, the settings card shows Admin Approval Needed with a link to send to a Microsoft 365 admin. Point the user there; you cannot approve it.

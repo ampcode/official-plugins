@@ -13,7 +13,7 @@ The Migration Tracker is the migration's structure and memory: the brief, findin
 ## Deploy and connect
 
 1. Fork the template at https://ampcode.com/@amp/tracker into a new repo the person owns and deploy it to a Box named after the migration, as its README describes, preferring a workspace Box they already have. Do the README's Sign in with Amp setup too, so people can open the dashboard.
-2. Register `<deployment URL>/mcp` as a workspace remote MCP server with Amp Workload Identity authentication, named after the deployment, so the Space and every migration thread can call its tools. If you cannot, ask the Space to have people add it in workspace settings under Integrations & MCP with that URL and Amp Workload Identity, and to tell you when it is done. Reload MCP servers and check that `get_migration` answers.
+2. Register `<deployment URL>/mcp` as a workspace remote MCP server with Amp Workload Identity authentication, named after the deployment, so the Space and every migration thread can call its tools. If you cannot, ask the Space to have people add it in workspace settings under Integrations & MCP with that URL and Amp Workload Identity, and to tell you when it is done. Call `reload_configuration` and check that `get_migration` answers.
 3. Create the migration with `create_migration`: `title`, a two or three sentence `summary`, and whatever is known of `repository`, `source` and `target` (names and official logos), with the Space's thread ID as `spaceThreadID` and phase `brief`. Fill in the rest later with `update_migration`.
 
 Report to the Space: the dashboard URL and that its tools answer.

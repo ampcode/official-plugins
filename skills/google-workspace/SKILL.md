@@ -17,7 +17,7 @@ metadata:
 
 ## Access
 
-- These are built-in tools. Use the tool schemas returned with this skill: call them directly or use the supplied code_exec imports. If the needed tool is not described, give the access instructions below. reload_mcp does not manage these tools.
+- These are built-in tools. Use the tool schemas returned with this skill: call them directly or use the supplied code_exec imports. If the needed tool is not described, give the access instructions below. reload_configuration does not manage these tools.
 - Ask for Docs or Sheets Read to read, or Read and Write to create or edit. For Calendar, ask for Read to list events, or Read and Write with Approval to change events with the user approving each change. Give the complete steps, including Request Access and Google consent, rather than just saying "enable Docs". For example, when reading a document is blocked: "I can't read this Google Doc with the current access. Open Settings → Integrations → Google, set Docs to Read, click Request Access, and approve Google's consent screen. Then ask me to try again."
 - Missing tools do not distinguish a disconnected account from insufficient permission. Do not claim to know which it is or claim to grant access yourself.
 - A pasted Docs or Sheets link does not establish public access. Use the connected service; if its tool is missing, give the access instructions instead of trying unauthenticated web requests. For a file the user explicitly says is public or published to the web, a web read is appropriate.
