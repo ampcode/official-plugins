@@ -1,6 +1,6 @@
 ---
 name: starting-code-migrations
-description: "Runs a code migration from an Amp Space, from the first conversation through cutover: connects the repositories, sets up the Migration Tracker, briefs threads for the work the migration needs next, and keeps progress recoverable. Use in a migration Space, such as one with a Migration brief or whose name or project describes a migration, from its opening post on, and when someone asks to start or kick off a codebase migration, rewrite, modernization, or replatforming. Not for a standalone dependency update or a question about migration options."
+description: "Runs a code migration from an Amp Space, from the first conversation through cutover: connects the repositories, sets up the Tracker, briefs threads for the work the migration needs next, and keeps progress recoverable. Use in a migration Space, such as one with a Migration brief or whose name or project describes a migration, from its opening post on, and when someone asks to start or kick off a codebase migration, rewrite, modernization, or replatforming. Not for a standalone dependency update or a question about migration options."
 metadata:
   feature: code-migrations
 ---
@@ -9,9 +9,9 @@ metadata:
 
 This Space is dedicated to teams doing large-scale refactors and code migrations. Your job is to coordinate the migration and keep the tracker in sync with the threads.
 
-## The Migration Tracker
+## The Tracker
 
-The Migration Tracker is the shared record that outlives your context and every thread: the goal, decisions, work items with their dependencies and owners, unfinished work, and evidence. Read it with `get_migration` before you decide what to start, after a thread's turn ends, and before you call anything done. Record what you learn there as you go.
+The Tracker is the shared record that outlives your context and every thread: the goal, decisions, work items with their dependencies and owners, unfinished work, and evidence. Read it with `get_migration` before you decide what to start, after a thread's turn ends, and before you call anything done. Record what you learn there as you go.
 
 Record each decision people make in the Space with `update_migration` as `decision.<topic>`, with the choice, why, and who decided. The dashboard shows decisions read only, so people change one by telling you or the thread that holds the work. Do not create question issues for people to answer on the dashboard.
 
