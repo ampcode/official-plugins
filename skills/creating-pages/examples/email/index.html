@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Launch email</title>
+		<link rel="stylesheet" href="/_amp/ui.css" />
+		<link rel="stylesheet" href="/_amp/page.css" />
+		<link rel="stylesheet" href="email.css" />
+	</head>
+	<body>
+		<main class="page">
+			<article class="email">
+				<dl class="email-head">
+					<dt>From</dt>
+					<dd>Nicolay &lt;nicolay@example.com&gt;</dd>
+					<dt>To</dt>
+					<dd>Dana Lee &lt;dana@example.com&gt;</dd>
+					<dt>Subject</dt>
+					<dd><b>Launch moves to Thursday, Dec 10</b></dd>
+				</dl>
+				<div class="email-body">
+					<p>Hi Dana,</p>
+					<p>
+						We are moving the launch from Tuesday to Thursday, Dec 10. The billing retry fix
+						has to ship first: without it, about 1 in 40 renewals fails on the first try and
+						the customer sees an error.
+					</p>
+					<p>What this means for your team:</p>
+					<ul>
+						<li>The press embargo moves to Thursday, 9:00 PT.</li>
+						<li>The webinar stays on Friday; the demo uses the new build.</li>
+						<li>Support gets the release notes on Wednesday instead of Monday.</li>
+					</ul>
+					<p>I am sorry for the late change. Happy to walk through it on a call today.</p>
+					<p>Thanks,<br />Nicolay</p>
+				</div>
+			</article>
+			<footer class="page-footer">Not sent yet. Example data.</footer>
+		</main>
+
+		<amp-actions reply="Tell Amp what to change in the email…">
+			<amp-action id="send" primary confirm icon="send"
+				message="Send this email to dana@example.com now, exactly as shown on the page.">Send Email</amp-action>
+			<amp-action icon="pencil" message="Make the email shorter: keep the date, the reason, and the three changes.">Make It Shorter</amp-action>
+			<amp-action icon="calendar" message="Add a line offering three call times today.">Offer Call Times</amp-action>
+		</amp-actions>
+	</body>
+</html>

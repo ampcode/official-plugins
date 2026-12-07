@@ -1,0 +1,30 @@
+.email {
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: var(--card);
+	overflow: hidden;
+}
+.email-head {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 14px;
+	margin: 0;
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--border);
+	font-size: 14px;
+}
+.email-head dt {
+	color: var(--muted-foreground);
+}
+.email-head dd {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.email-body {
+	padding: 4px 20px 8px;
+}
+.email-body p,
+.email-body ul {
+	margin: 0 0 14px;
+}
