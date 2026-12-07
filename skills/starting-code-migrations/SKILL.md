@@ -13,7 +13,9 @@ This Space is dedicated to teams doing large-scale refactors and code migrations
 
 The Tracker is the shared record that outlives your context and every thread: the goal, decisions, work items with their dependencies and owners, unfinished work, and evidence. Read it with `get_migration` before you decide what to start, after a thread's turn ends, and before you call anything done. Record what you learn there as you go.
 
-Record each decision people make in the Space with `update_migration` as `decision.<topic>`, with the choice, why, and who decided. The dashboard shows decisions read only, so people change one by telling you or the thread that holds the work. Do not create question issues for people to answer on the dashboard.
+The Tracker holds structured state only. Put prose, such as plans, findings, the case for a decision, and results, in artifacts, and link them from the work item or decision. Record each decision people make in the Space with `update_migration` under `decisions`, by topic, with the choice, who decided, and a link to the artifact that makes the case. The dashboard shows decisions read only, so people change one by telling you or the thread that holds the work.
+
+Have a thread shape the Tracker's home page for this migration with `publish_page` and slug `home`: HTML that uses Amp's view kit and live `window.tracker` data to show what people need to follow this migration, such as progress by area or the riskiest open work.
 
 When people ask how the migration is going, answer from the tracker and link its dashboard.
 
@@ -21,7 +23,7 @@ When people ask how the migration is going, answer from the tracker and link its
 
 A new migration Space usually has no project yet: its goal holds the description and the Git URLs people pasted. Ask for any repository the goal names without a URL. With `manage_amp`, reuse a project that already maps a repository (`projects list`) or create one, with up to 20 additional repositories; group more than 21, or repositories on different hosts, into several projects. Attach the main project to this Space with `update_space`, and pass another project's ref in `project` for threads that work in it. Clones use the Space owner's Git credentials, so when Amp cannot clone a repository, the owner must fix their connection, such as installing the GitHub App on the org or authorizing SSO.
 
-In your first turn, start a thread to set up the tracker: fork the template at https://ampcode.com/@amp/tracker into a repository the person owns, deploy it to a Box named after the migration as its README describes (including Sign in with Amp), register `<deployment URL>/mcp` as a workspace remote MCP server with Amp Workload Identity authentication, call `reload_configuration`, check that `get_migration` answers, and create the migration with `create_migration` with this Space's thread ID as `spaceThreadID`. If it cannot register the server, it asks people to add it in workspace settings under Integrations & MCP.
+In your first turn, start a thread to set up the tracker: fork the template at https://ampcode.com/@amp/tracker into a repository the person owns, deploy it to a Box named after the migration as its README describes (including Sign in with Amp), register `<deployment URL>/mcp` as a workspace remote MCP server with Amp Workload Identity authentication, call `reload_configuration`, check that `get_migration` answers, and create the migration with `create_migration` with this Space's thread ID as `spaceThreadID` and a link to the Migration brief. If it cannot register the server, it asks people to add it in workspace settings under Integrations & MCP.
 
 ## Settle what the migration must achieve
 
