@@ -1,6 +1,6 @@
 ---
 name: creating-artifacts
-description: 'Creates artifacts, the documents and visuals attached to a thread that people open, comment on, and share. A document is rich Markdown: a report, plan, proposal, write-up, comparison, status update, notes, or checklist. A visual, also called a view, is an interactive HTML page rendered inline in a reply: a chart, graph, diagram, dashboard, calculator, or UI mockup. Use for a document someone will review or keep; for a chart of data, such as a trend, ranking, distribution, or comparison; for any diagram, such as an architecture, flowchart, sequence diagram, state machine, timeline, race condition, or file tree; for a calculation the reader can change; and for UI experiments: mocking up a component or screen, prototyping an interaction, sketching a layout, or comparing design directions. Use when asked to write something up, chart, plot, graph, visualize, diagram, explain a race or where time goes, show how a number is computed, build a dashboard, mock up, prototype, or sketch.'
+description: 'Creates artifacts, the documents and visuals attached to a thread that people open, comment on, and share. A document is rich Markdown: a plan, proposal, write-up, comparison, notes, or checklist. A visual, also called a view, is an interactive HTML page rendered inline in a reply: a chart, graph, diagram, dashboard, calculator, or UI mockup. Use for a document someone will review or keep; for a chart of data, such as a trend, ranking, distribution, or comparison; for any diagram, such as an architecture, flowchart, sequence diagram, state machine, timeline, race condition, or file tree; for a calculation the reader can change; and for UI experiments: mocking up a component or screen, prototyping an interaction, sketching a layout, or comparing design directions. Use when asked to write something up, chart, plot, graph, visualize, diagram, explain a race or where time goes, show how a number is computed, build a dashboard, mock up, prototype, or sketch.'
 metadata:
   web-ui-only: true
 ---
@@ -9,7 +9,7 @@ metadata:
 
 An artifact is content attached to this thread that people open, comment on, and share from the thread page. It is one of two kinds, chosen with the `artifact` tool's `kind`:
 
-- A document (`kind: "document"`) is rich text you write as Markdown. People read it, edit it, and comment on its text in place. Use it for reports, plans, proposals, investigation and research write-ups, comparisons, status reports, notes, and checklists.
+- A document (`kind: "document"`) is rich text you write as Markdown. People read it, edit it, and comment on its text in place. Use it for plans, proposals, investigation and research write-ups, comparisons, notes, and checklists.
 - A visual (`kind: "visual"`), also called a view, is one self-contained HTML page that the Amp web UI renders inline in your reply and inside documents. Use it for charts, diagrams, dashboards, calculators, and UI mockups.
 
 The `artifact` tool's description covers publishing, revisions, edits, comments, folders, and embeds. This skill covers which kind to make and how to make it good.
@@ -29,13 +29,13 @@ The `artifact` tool's description covers publishing, revisions, edits, comments,
 ## Rules for every artifact
 
 - Write the takeaway first. Before writing anything else, write the one sentence the reader should take away: the answer, the recommendation, or the claim. It opens a document and is the heading of a visual.
-- Ground every claim in something you read, ran, or computed, and name it: the file, the command, the query, the source. Compute every number you state from the data the artifact contains. Label what you could not verify as an assumption.
+- Ground every claim in something you read, ran, or computed, and name it: the file, the command, the query, the source. For a reader who is not an engineer, name the source in plain words, such as "the export code", and leave file paths and commands out. Compute every number you state from the data the artifact contains. Label what you could not verify as an assumption.
 - Use real content: real names, file paths, numbers, error messages, and copy. Never use lorem ipsum or invented figures; when a mockup or calculator needs sample data, mark it as an example.
 - Name the artifact like a product, not a caption. Its `title` is its name in the thread's artifact list and on its page: a short noun phrase, usually two to four words, specific enough to pick it out among the thread's other artifacts, such as "Checkout timeout investigation" or "Deep mode growth". Use the name the user already has for the thing. Do not use a bare category such as "Report" or "Diagram", and do not append an explanation after a dash or colon; the takeaway goes inside the artifact. Keep the title the same across revisions.
 - Make it complete at rest. The first screen, before any scrolling or clicking, shows the point: a document's summary, a visual's default state. Screenshots, phones, and skimming readers see only that.
 - Make structure carry information. Numbering, headings, chips, and labels must say something true about the content. Number only a real sequence, and give a heading only to a real section.
 - Write the copy plainly. Name things by what readers recognize, not by how the system is built. Use active voice and short, specific sentences. Avoid asides set off by dashes, "not X, but Y" framing, a colon followed by a reveal, scare quotes around invented labels, and stock phrases such as "worth noting" or "honest caveat".
-- Revise in place. After feedback, and while the work an artifact describes goes on, publish the same artifact again so its link always shows the current state. Publish a new artifact only when the reader should keep the earlier version.
+- Revise in place. After feedback, and while the work an artifact describes goes on, publish the same artifact again so its link always shows the current state. Rewrite every part a change affects: never add a correction, an update note, a dated entry, or a section that contradicts an earlier one. Publish a new artifact only when the reader should keep the earlier version.
 - Do not restate the artifact in your reply. An embedded visual is seen in place; write only what it does not say. After publishing a document, link it and say in one to three lines what you need from the reader and its main point.
 
 ## How to build one
