@@ -57,27 +57,6 @@ Every pages artifact serves Amp's own files under `/_amp/`. Link them with absol
 - `page-footer` is the small print at the end: sources and how numbers were computed.
 - Variables: `--page-accent` (default `var(--chart-1)`), `--page-measure`, `--page-wide`, and `--page-display` (set it to `var(--page-serif)` for serif headlines).
 
-## Quick actions and a reply box
-
-When the reader should act on what a page shows, declare the actions in one `<amp-actions>` element instead of drawing buttons. Amp draws them itself in a bar pinned to the bottom of the pane, styled like the thread composer, and the page scrolls above it. A tap sends a message to the thread that published the page, as the reader. Each page declares its own, so put the element in every page that needs them.
-
-```html
-<amp-actions reply="Tell Amp what to change in the email…">
-	<amp-action id="send" primary confirm icon="send"
-		message="Send this email to dana@example.com now, exactly as shown on the page.">Send Email</amp-action>
-	<amp-action icon="pencil" message="Make the email shorter.">Make It Shorter</amp-action>
-	<amp-action href="risks.html">See Risks</amp-action>
-</amp-actions>
-```
-
-- `<amp-action>`'s text is its label, one to three words in Title Case, such as "Send Email" or "Approve Plan". Up to six fit; give the main one `primary`.
-- `message` is what the thread receives, written as the reader's request to you, complete enough to act on without the page: "Send this email to dana@example.com now", not "send". `href` instead opens another page of the artifact, or another site after Amp asks the reader.
-- Mark every action with an effect outside the thread `confirm`: sending, publishing, merging, deploying, paying, deleting, or approving a plan. Amp draws it like its Ship button: the reader holds it to send (a tap only says to hold), and a confirmed action runs once for everyone; you get a note that the reader approved that exact message, which is their approval for it. Without `confirm`, a tap sends at once.
-- `icon` takes one of `send`, `check`, `pencil`, `rocket`, `play`, `mail`, `calendar`, `refresh`, `plus`, `x`, `thumbs-up`, `external-link`.
-- `reply` adds a reply box; its value is the placeholder. Add one to most pages people review.
-- Once you have carried out an action, publish the page with `done="Sent Dec 7"` on it, or without the action, and update what the page says, such as "Draft" to "Sent". The bar hides a done action, as it hides a confirmed action once its request is delivered, so the page itself must say what happened.
-- Do not draw your own fixed bars or buttons that ask the reader to reply; the bar does that, and the page's own buttons cannot reach the thread. The preview script does not draw the bar.
-
 ## Build the kind of page you need
 
 Read the reference for the kind, and start from its example by copying the example's files and replacing its content. Each example is complete and follows these rules.
@@ -86,7 +65,7 @@ Read the reference for the kind, and start from its example by copying the examp
 - A landing page or another small site people read: the same example's page kit parts (`page-nav`, `page-header`, `page-cards`, `page-columns`, `page-stats`). The reference's rules on figures apply only where the page has something to show.
 - A mockup or prototype of an app or a flow: `reference/mockups.md`, `examples/mockup/` (three screens of a deploy console, with a working decision).
 - A canvas animation, simulation, or game: `reference/canvas.md`, `examples/canvas/` (a small paddle game).
-- A draft for someone to send, such as an email or a message: `examples/email/` (the email as it will arrive, with Send and revision actions).
+- A draft for someone to send, such as an email or a message: `examples/email/` (the email as it will arrive).
 
 ## Check the pages in a browser before publishing
 

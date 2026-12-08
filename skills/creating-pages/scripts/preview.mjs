@@ -101,8 +101,7 @@ const POLICY = [
 	"form-action 'self'",
 ].join('; ')
 
-// Stands in for Amp's runtime: the reader's theme, as `data-amp-theme` and the color scheme, and
-// hiding `<amp-actions>`, which Amp draws as its own bar below the page.
+// Stands in for Amp's runtime: the reader's theme, as `data-amp-theme` and the color scheme.
 const THEME_SCRIPT = `<script>(() => {
 const asked = new URLSearchParams(location.search).get('theme');
 if (asked === 'light' || asked === 'dark') sessionStorage.setItem('amp-preview-theme', asked);
@@ -110,9 +109,6 @@ const theme = sessionStorage.getItem('amp-preview-theme') === 'dark' ? 'dark' : 
 document.documentElement.dataset.ampTheme = theme;
 document.documentElement.style.colorScheme = theme;
 window.amp = { theme, presenting: false };
-addEventListener('DOMContentLoaded', () => {
-for (const actions of document.querySelectorAll('amp-actions')) actions.hidden = true;
-});
 })()</script>`
 
 function withThemeScript(html) {
