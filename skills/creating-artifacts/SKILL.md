@@ -34,9 +34,8 @@ The `artifact` tool's description covers publishing, revisions, edits, comments,
 - Name the artifact like a product, not a caption. Its `title` is its name in the thread's artifact list and on its page: a short noun phrase, usually two to four words, specific enough to pick it out among the thread's other artifacts, such as "Checkout timeout investigation" or "Deep mode growth". Use the name the user already has for the thing. Do not use a bare category such as "Report" or "Diagram", and do not append an explanation after a dash or colon; the takeaway goes inside the artifact. Keep the title the same across revisions.
 - Make it complete at rest. The first screen, before any scrolling or clicking, shows the point: a document's summary, a visual's default state. Screenshots, phones, and skimming readers see only that.
 - Make structure carry information. Numbering, headings, chips, and labels must say something true about the content. Number only a real sequence, and give a heading only to a real section.
-- Write the copy plainly. Name things by what readers recognize, not by how the system is built. Use active voice and short, specific sentences. Avoid asides set off by dashes, "not X, but Y" framing, a colon followed by a reveal, scare quotes around invented labels, and stock phrases such as "worth noting" or "honest caveat".
 - Revise in place. After feedback, and while the work an artifact describes goes on, publish the same artifact again so its link always shows the current state. Rewrite every part a change affects: never add a correction, an update note, a dated entry, or a section that contradicts an earlier one. Publish a new artifact only when the reader should keep the earlier version.
-- Do not restate the artifact in your reply. An embedded visual is seen in place; write only what it does not say. After publishing a document, link it and say in one to three lines what you need from the reader and its main point.
+- Do not restate the artifact in your reply. An embedded visual is seen in place; write only what it does not say.
 
 ## How to build one
 

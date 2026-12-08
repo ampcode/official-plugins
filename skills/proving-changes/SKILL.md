@@ -163,7 +163,7 @@ Put it where the repository keeps similar tooling, such as its scripts, setup fi
 
 Lead with one sentence that states what was proven and at what level, for example "Verified end to end on the local stack with a real runner; not yet deployed." Then:
 
-- One list item per case, with its before, after, and expected results. Use lists, not tables, which are hard to read.
+- One list item per case, with its before, after, and expected results.
 - Screenshots and recordings embedded inline, each labeled with the state it shows.
 - The decisive facts: log lines, state values, and numbers.
 - What went wrong during the proof and how you resolved it, including invalid runs and corrected claims.
