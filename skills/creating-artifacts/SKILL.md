@@ -40,7 +40,7 @@ The `artifact` tool's description covers publishing, revisions, edits, comments,
 
 ## How to build one
 
-- For a document, read `reference/documents.md`.
+- For a document, read `reference/documents.md`, then the closest example document in `examples/` it lists.
 - For a visual, read `reference/views.md` first: it covers the frame the page renders in, Amp's color tokens, the view kit, and the house style. Then read the reference for the kind of visual:
   - `reference/charts.md` for charts, distributions, calculations, comparison and decision matrices, tables, and dashboards.
   - `reference/diagrams.md` for architecture diagrams, flowcharts, sequence diagrams, state machines, timelines, race timelines, trees, commit graphs, and step-through explainers. In an architecture diagram, flowchart, sequence diagram, or state machine, draw each part as a box or lane and each call, message, or transition as an SVG line with an arrowhead, so the reader can trace the flow. Words or chips joined by → characters are a list, not a diagram.
