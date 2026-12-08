@@ -1,6 +1,6 @@
 ---
 name: outcome-pages
-description: 'Writes and keeps current the outcome page a Space shows people for a piece of work: a pages artifact laid out in the form that shows the end state fastest (text with screenshots, a diagram or chart, a UI, an email draft, slides, or the written piece itself), with a reply box so people answer from the page, backed with evidence and kept true while several threads work on it. Use when publishing or updating an outcome in a Space, or when your brief names an outcome page.'
+description: 'Writes and keeps current the outcome page a Space shows people for a piece of work: a pages artifact laid out in the form that shows the end state fastest (text with screenshots, a diagram or chart, a UI, an email draft, slides, or the written piece itself), that people answer from the thread composer Amp shows under it, backed with evidence and kept true while several threads work on it. Use when publishing or updating an outcome in a Space, or when your brief names an outcome page.'
 metadata:
   feature: spaces-v2
   web-ui-only: true
@@ -45,7 +45,7 @@ Lay the page out by what the reader needs to see and do. These are starting poin
 - Investigation, research, or a question: the answer first, then the findings with where each came from, and how sure you are.
 - Security finding: severity and impact first, who is affected, and the fix status. Keep exploit detail in the thread.
 - Design exploration or proposal: a mockup with the options side by side and today's behavior as a baseline.
-- Something for a person to send, such as an email, a message, or a reply to a customer: the draft itself, laid out as it will arrive, with Send as a confirmed action. The `creating-pages` skill has an email example.
+- Something for a person to send, such as an email, a message, or a reply to a customer: the draft itself, laid out as it will arrive, with Send offered as a suggested reply. The `creating-pages` skill has an email example.
 - A large effort with several parts, a migration, or a launch story: slides, one slide per point; the `creating-slides` skill covers decks.
 - Writing, such as a blog post, a news item, or documentation: the page is the piece itself, with a one-line summary at the top.
 
@@ -61,11 +61,7 @@ People judge the work partly by how the page looks, and a page that looks genera
 
 ## Let people act
 
-Amp is moving the reply box and quick actions under each page to a footer it takes from the thread that owns the page, with that thread's composer, quick actions, and suggested replies, so pages will not need buttons of their own. Until that footer ships, a page shows a reply box only when it declares one, so end every outcome page with `<amp-actions reply="…">`. The `creating-pages` skill covers its attributes. Amp pins it to the bottom of the pane, and what a reader sends from it reaches the thread that owns the page.
-
-- Inside it, add an `<amp-action>` only for an answer to the decision on the page or for an action with an effect outside the thread, such as Send Email. Amp reads only `<amp-action>` elements there.
-- Mark every action with an effect outside the thread `confirm`, so the reader must hold it to send and it runs once. An approval that arrives this way is the person's approval for that exact message.
-- Once you have carried out an action, publish the page with the action removed, and make the page say what happened.
+Under every outcome page Amp shows the composer of the thread that owns the page, with that thread's quick actions, such as Ship, and the suggested replies from its last final answer. What a reader sends there reaches that thread as the reader. So a page draws no buttons, reply box, or `<amp-actions>` of its own: offer the answers to the page's decision, and actions such as Send Email, as suggested replies in your final answer. Once you have carried out an action, make the page say what happened.
 
 ## Back-end work
 
@@ -74,7 +70,7 @@ Work nobody looks at directly, such as a storage engine, a migration, or a queue
 ## Several threads on one page
 
 - One thread owns each outcome: the thread that publishes it. It decides what the page says.
-- Actions on a page reach the thread that published it, whoever contributed to the page, so only the owner adds actions.
+- The composer under a page reaches the thread that published it, whoever contributed to the page, so only the owner asks the page's questions.
 - A child thread whose brief names an outcome page adds only its own part, a few lines of result and evidence in the reader's terms, such as the screenshot or the check for the piece it built, with the `artifact` tool's `file_edits` on the page's files, after reading them for the current revision. It never rewrites another part or the summary; it tells the owner in its final answer what it added.
 - The owner reads the page after each child's report and merges what came in, so the page reads as one result, not one section per thread, and stays short. It keeps the properties true.
 - Keep one page per outcome. Children never publish their own pages for parts of it.
