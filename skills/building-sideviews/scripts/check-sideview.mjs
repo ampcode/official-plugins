@@ -204,6 +204,7 @@ async function run() {
 			listener = next
 		},
 		setState() {},
+		loadOlder() {},
 		async jev(threads, question) {
 			const names = typeof question === 'string' ? null : Object.keys(question ?? {})
 			const conditions = typeof question === 'string' ? [question] : Object.values(question ?? {})
@@ -236,7 +237,7 @@ async function run() {
 		for (const code of runnable) new vm.Script(code).runInContext(context, { timeout: 2_000 })
 		if (!listener) return void problems.push('The program never calls sidebar.onUpdate(listener).')
 		await Promise.race([
-			listener(structuredClone(SAMPLE), structuredClone(state)),
+			listener(structuredClone(SAMPLE), structuredClone(state), { hasOlder: false, truncated: false }),
 			new Promise((_, reject) => setTimeout(() => reject(new Error('the listener did not finish within 2 seconds')), 2_000)),
 		])
 	} catch (error) {
@@ -253,7 +254,7 @@ function previewPage() {
 	const head = readFileSync(new URL('head.html', kit), 'utf8')
 	const { themes } = JSON.parse(readFileSync(new URL('themes.json', kit), 'utf8'))
 	const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-	const stub = `<script>window.sidebar=(()=>{const threads=${JSON.stringify(SAMPLE)},state=${JSON.stringify(state)},listeners=[];const run=(listener)=>Promise.resolve().then(()=>listener(structuredClone(threads),{...state})).catch((error)=>console.error(error));return Object.freeze({onUpdate(listener){listeners.push(listener);run(listener)},setState(patch){Object.assign(state,patch);listeners.forEach(run);return Promise.resolve({})},jev(list,ask){const names=typeof ask==='string'?null:Object.keys(ask||{});return Promise.resolve(Object.fromEntries((Array.isArray(list)?list:[]).map((thread,index)=>[thread&&thread.id||thread,names?(index%2===0?(names[(index/2)%names.length]??null):null):index%2===0])))},layout(){return Promise.resolve({})}})})();</` + 'script>'
+	const stub = `<script>window.sidebar=(()=>{const threads=${JSON.stringify(SAMPLE)},state=${JSON.stringify(state)},listeners=[];const run=(listener)=>Promise.resolve().then(()=>listener(structuredClone(threads),{...state},{hasOlder:false,truncated:false})).catch((error)=>console.error(error));return Object.freeze({onUpdate(listener){listeners.push(listener);run(listener)},setState(patch){Object.assign(state,patch);listeners.forEach(run);return Promise.resolve({})},jev(list,ask){const names=typeof ask==='string'?null:Object.keys(ask||{});return Promise.resolve(Object.fromEntries((Array.isArray(list)?list:[]).map((thread,index)=>[thread&&thread.id||thread,names?(index%2===0?(names[(index/2)%names.length]??null):null):index%2===0])))},layout(){return Promise.resolve({})},loadOlder(){return Promise.resolve({})}})})();</` + 'script>'
 	const frames = []
 	const view = (id, theme) => {
 		if (!templates.has(id)) return ''
