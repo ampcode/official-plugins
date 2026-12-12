@@ -242,6 +242,10 @@ if (command === 'start') {
 		console.error('--fps must be an integer from 10 to 60.')
 		usage()
 	}
+	if (runAgentBrowser(['get', 'url'], { json: true }).url === 'about:blank') {
+		console.error(`Session "${session}" is on about:blank. Reopen the page with --restore and the desktop pointer wrapper from "Hover-gated UI", then set the viewport again.`)
+		process.exit(1)
+	}
 	const hover = runAgentBrowser(['eval', "matchMedia('(hover: hover)').matches"], { json: true })
 	if (hover.result !== true) {
 		console.error(`Session "${session}" reports (hover: none), so hover states will not appear and touch fallbacks will.

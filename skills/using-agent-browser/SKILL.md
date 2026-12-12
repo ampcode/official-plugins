@@ -124,8 +124,9 @@ exec "$chrome" \
 	"$@"
 EOF
 chmod +x /tmp/chrome-desktop-pointer.sh
-agent-browser --session app close
-agent-browser --session app --executable-path /tmp/chrome-desktop-pointer.sh open "<url>"
+agent-browser --session app --restore close
+agent-browser --session app --restore --executable-path /tmp/chrome-desktop-pointer.sh open "<url>"
+agent-browser --session app --restore set viewport 1280 720 2
 ```
 
 Verify `eval "matchMedia('(hover: hover)').matches"` is `true` before trusting hover results. A
@@ -139,8 +140,10 @@ through the UI; screenshots of the end states do not.
 
 Record with `scripts/action-video.mjs` in this skill's base directory. It needs only Node and
 ffmpeg, and it uses a project's own `node_modules/.bin/agent-browser` when the working directory
-has one. Launch the session through the hover wrapper above first; `start` refuses a session that
-reports `(hover: none)`. Start from a settled state and route every browser command between
+has one. Use the hover wrapper above and pass `--restore` from the first `open` onward. The
+recorder passes `--restore` on every command. Adding it mid-session can relaunch Chrome and
+lose the page and viewport. `start` refuses `about:blank` and sessions that report
+`(hover: none)`. Start from a settled state and route every browser command between
 `start` and `stop` through the recorder:
 
 ```bash
