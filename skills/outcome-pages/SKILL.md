@@ -10,7 +10,7 @@ metadata:
 
 An outcome page is the one place people in a Space look at a piece of work. They judge the work from it in under a minute and open the thread behind it only when they want detail. So the page shows where the work ends up, not how it gets there: what the end state is or looks like, what changes for the people who use it, and the evidence that it works.
 
-It is a pages artifact (`artifact` tool, `kind: "pages"`), even when it is mostly a plan: a page can lay out the information in whatever form reads best and lets people act on it from the page. Load `creating-artifacts` and follow `reference/pages.md` for a site or `reference/slides.md` for a deck.
+Load `creating-artifacts`. If the `artifact` tool does not offer `kind: "pages"`, use a document or inline visual instead and tell the owner you could not publish a Space outcome. Otherwise publish the outcome as one standalone HTML file following `reference/pages.md`, plus `reference/slides.md` for a deck.
 
 ## What the page holds
 
@@ -22,7 +22,7 @@ When a person must decide, or a blocker only a person can clear stops the work, 
 
 Add only what a reader needs to judge the result, such as what changes for the people who use it and the check that proves it, with what is not verified yet. Link to the thread for everything else.
 
-Keep the page short enough to judge in a minute, often on a phone: most fit one screen, about 250 words. Give background such as the cause, who was affected, or a caveat one sentence each, or leave it to the thread. Write short sentences in the reader's words, with numbers inside the sentences. Leave out how the work went, what was tried, intermediate states, and where the work stands (commits, branches, what is pushed): the thread, the `Outcome` property, and your plan show those. A decision about that state, such as whether to push, still goes on the page as above. Leave out bug report IDs, commit SHAs, file paths, log lines, and caveats about caveats unless the reader needs one to act. When the content does not fit, cut it rather than add sections. Add a second page only for something a reader opens on purpose, such as the options compared side by side.
+Keep the page short enough to judge in a minute, often on a phone: most fit one screen, about 250 words. Give background such as the cause, who was affected, or a caveat one sentence each, or leave it to the thread. Write short sentences in the reader's words, with numbers inside the sentences. Leave out how the work went, what was tried, intermediate states, and where the work stands (commits, branches, what is pushed): the thread, the `Outcome` property, and your plan show those. A decision about that state, such as whether to push, still goes on the page as above. Leave out bug report IDs, commit SHAs, file paths, log lines, and caveats about caveats unless the reader needs one to act. When the content does not fit, cut it rather than add sections. Use `<details>` for something a reader opens on purpose, such as the options compared side by side.
 
 ## Lifecycle
 
@@ -35,7 +35,7 @@ Keep the page short enough to judge in a minute, often on a phone: most fit one 
 
 Lay the page out by what the reader needs to see and do. These are starting points, not rules:
 
-- A plan: the end state in one sentence, a diagram of how it will work, the steps in a `page-steps` list, and how you will prove it.
+- A plan: the end state in one sentence, a diagram of how it will work, an ordered list of steps, and how you will prove it.
 - Front end or UI change: before and after screenshots, or a short recording for motion and interaction. One image per state that changed.
 - Bug fix: the symptom as people saw it, the cause in one sentence, the fix, and the proof: the reproduction failing before and passing after.
 - Feature across back end and front end: lead with the part people use. The back end appears only as what it guarantees, such as limits, latency, or durability, with a diagram when the flow matters.
@@ -45,15 +45,15 @@ Lay the page out by what the reader needs to see and do. These are starting poin
 - Investigation, research, or a question: the answer first, then the findings with where each came from, and how sure you are.
 - Security finding: severity and impact first, who is affected, and the fix status. Keep exploit detail in the thread.
 - Design exploration or proposal: a mockup with the options side by side and today's behavior as a baseline.
-- Something for a person to send, such as an email, a message, or a reply to a customer: the draft itself, laid out as it will arrive, with Send offered as a suggested reply. See `examples/email/` in `creating-artifacts`.
+- Something for a person to send, such as an email, a message, or a reply to a customer: the draft itself, laid out as it will arrive, with Send offered as a suggested reply.
 - A large effort with several parts, a migration, or a launch story: slides, one slide per point.
 - Writing, such as a blog post, a news item, or documentation: the page is the piece itself, with a one-line summary at the top.
 
-Add screenshots and recordings to the page as binary files, by `source_path`. For a code change, show the one or two hunks a reviewer should judge in a `<pre>` with the file named above it; never paste a whole diff. To let people try the running result, link its portal; a portal lives only as long as its orb, so it adds to a screenshot and never replaces it.
+Embed screenshots and short recordings as data URLs. If a recording is too large, use stills. For a code change, show the one or two hunks a reviewer should judge in a `<pre>` with the file named above it; never paste a whole diff. To let people try the running result, link its portal; a portal lives only as long as its orb, so it adds to a screenshot and never replaces it.
 
 ## Make it look designed
 
-People judge the work partly by how the page looks, and a page that looks generated reads as unconsidered work. Follow the `creating-artifacts` skill's `reference/design.md`, and for an outcome page in particular:
+Keep the evidence easy to see:
 
 - The picture is the one emphasized thing. The summary, bullets, and evidence around it are plain text under small headings, never a set of cards, tiles, stat rows, or boxed callouts.
 - Check the page at 390 wide before you publish, as `reference/pages.md` describes. A table wider than three columns becomes a list there, and a mockup or diagram scales with the pane instead of keeping a desktop width.
@@ -61,7 +61,7 @@ People judge the work partly by how the page looks, and a page that looks genera
 
 ## Let people act
 
-Under every outcome page Amp shows the composer of the thread that owns the page, with that thread's quick actions, such as Ship, and the suggested replies from its last final answer. What a reader sends there reaches that thread as the reader. So a page draws no buttons, reply box, or `<amp-actions>` of its own: offer the answers to the page's decision, and actions such as Send Email, as suggested replies in your final answer. Once you have carried out an action, make the page say what happened.
+Amp shows the owning thread's composer under the outcome. Offer decisions and actions such as Send Email as suggested replies in your final answer, not as controls in the HTML. Once you have carried out an action, make the page say what happened.
 
 ## Back-end work
 
@@ -71,7 +71,7 @@ Work nobody looks at directly, such as a storage engine, a migration, or a queue
 
 - One thread owns each outcome: the thread that publishes it. It decides what the page says.
 - The composer under a page reaches the thread that published it, whoever contributed to the page, so only the owner asks the page's questions.
-- A child thread whose brief names an outcome page adds only its own part, a few lines of result and evidence in the reader's terms, such as the screenshot or the check for the piece it built, with the `artifact` tool's `file_edits` on the page's files, after reading them for the current revision. It never rewrites another part or the summary; it tells the owner in its final answer what it added.
+- A child thread whose brief names an outcome page reads the latest HTML, adds only its own result and evidence, and republishes the complete file with `artifact_id` and `base_revision`. It never rewrites another part or the summary; it tells the owner in its final answer what it added.
 - The owner reads the page after each child's report and merges what came in, so the page reads as one result, not one section per thread, and stays short. It keeps the properties true.
 - Keep one page per outcome. Children never publish their own pages for parts of it.
 - The page keeps its result when the work moves. When the work ships, pauses, or continues in another thread, change `Outcome` and keep the result and its evidence on the page; never rewrite it into a notice that the work moved, was handed off, or was superseded. When another page already covers the same outcome, the thread giving up the work folds what is useful from its page into that one, then sets its own page's `Outcome` to null, which takes the page out of the Space without deleting it.

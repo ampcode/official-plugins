@@ -1,83 +1,32 @@
-# Creating Pages
+# Portable HTML
 
-A pages artifact (`artifact` tool, `kind: "pages"`) is a folder of HTML, CSS, and JavaScript files that Amp serves as a small site. It opens in a pane beside the thread, fills that pane, and reloads in place each time you publish, with the reader still on the page and at the scroll position they were at.
+Write one complete HTML document at `.amp/in/artifacts/<name>.html`. Someone should be able to rename the file, move it into an empty directory and open it offline. This applies to decks too.
 
-## The standard
+- Include a title, language, UTF-8 charset and viewport. Put CSS in `<style>`, JavaScript in a classic `<script>` and data in the file. Use system fonts, inline SVG and data URLs for media. Keep private data and credentials out of the source, even in hidden sections.
+- Use standard browser APIs. Nothing should depend on Amp, a parent frame, storage access, a server, a CDN, a build step or sibling files. External sources may be ordinary links, not resources the page needs to load.
+- Use sections with stable IDs for screens. Use fragment links for navigation, handle `hashchange` and render a sensible default for a missing or unknown fragment. Mark the current link and keep controls usable by keyboard. Preserve inputs across screen changes.
 
-A page has one job, and the first screen shows it without scrolling or clicking: the explainer's answer, the mockup's deciding state, the email ready to send, the game ready to play. Every control on it does something. It should look like a careful designer and engineer made it, not like a template: read `reference/design.md` before you write the markup of any page people read, and run its check on your screenshots before you publish.
+## Fit the page to the task
 
-## Rules for every pages artifact
+Show the answer or working state first. Use headings and space to group related information rather than a grid of cards. Make one figure or decision stand out. Let prose wrap and stack columns on narrow screens.
 
-- One HTML file per screen or chapter, with real links between them (`<a href="settings.html">`). `index.html` is required and is where the artifact opens. A state inside one screen, such as a tab, a step, or an open dialog, is not a screen; it goes in the hash (below). Do not put several screens in one file that swaps them with JavaScript: the page menu would list one page, and every edit would touch the same large file.
-- Share one stylesheet and at most a few scripts across the pages, and keep every file small. Small files make each change one short `file_edits` entry and let Amp update the open page without a full reload when only a stylesheet changed.
-- Give every page a `<title>` of one to three words. Amp shows the titles in the artifact's page menu, so name each page by what it is ("Settings", "The ring"), without repeating the site's name. The menu lists `index.html` first, then the other pages by file name, so when pages have an order, choose file names that sort in that order.
-- Keep the reader's place in the address. A publish reloads the page and keeps only the path and `location.hash`, so put a selected tab, a step, or a slider value in the hash (`#step=3`) and read it on load. Write it with `history.replaceState` so the Back button still leaves the page. Copy `readSettings` and `writeSettings` from the explainer's `hashing.js`, or `readState` and `writeState` from the mockup's `app.js`.
-- Nothing loads from other hosts: no CDN scripts, web fonts, or remote images. Write the CSS and JavaScript as files of the artifact, draw graphics as inline SVG, and add photos, screenshots, audio, and video as binary files (`images/hero.png`) by `source_path` or `attachment_url`. A text file can be at most 512 KB, so large libraries do not fit.
-- The page fills the pane, which can be as narrow as a phone and as wide as a full screen. Check 1280 and 390 wide. Unlike a visual, a page scrolls and `vh` and `height: 100%` work.
-- The reader's theme is light or dark. Use the kit's tokens for every color and both themes work; when you set a color yourself, write it as `light-dark(#1a609e, #5b9ddf)`. `data-amp-theme` on `<html>` and `window.amp.theme` hold the theme, and the `amp:settings` event on `window` fires when it changes.
-- Downloads, popups, `alert`, and `window.open` do nothing in a page. Links to other sites ask the reader before opening.
-- Use real content: real names, numbers, copy, and code from the material at hand. Compute every number a page states from data in the page. Mark invented sample data as "Example data" in the `page-footer`.
+- Dashboard: derive the headline, chart and detail rows from the same filtered data. Give quantities units and show the period and source. Start bars at zero. Handle empty results explicitly.
+- Lesson: show a concrete example and let the reader change one input to see the consequence. Prototype: open at the decision and make the whole path through it work, including going back.
+- Animation or game: size the canvas to its container, support pointer and keyboard input, and pause the loop when hidden. Provide a way to stop motion.
 
-## The kit
+## Check and publish
 
-Every pages artifact serves Amp's own files under `/_amp/`. Link them with absolute paths:
+Open the file directly in a browser with networking off. Inspect it at desktop width and 390px wide. Exercise every control, follow links and go back, reload a deep link, and check for overflow, missing resources and console errors. If you cannot preview it, say what went unchecked.
 
-```html
-<link rel="stylesheet" href="/_amp/ui.css" />
-<link rel="stylesheet" href="/_amp/page.css" />
-<link rel="stylesheet" href="site.css" />
-<script src="/_amp/ui.js"></script>
+Call `artifact` with the complete file:
+
+```json
+{
+	"action": "publish",
+	"kind": "pages",
+	"title": "Station traffic",
+	"content_path": ".amp/in/artifacts/station-traffic.html"
+}
 ```
 
-`/_amp/ui.css` and `/_amp/ui.js` are the view kit that visuals use: Amp's color tokens (`--background`, `--foreground`, `--muted-foreground`, `--border`, `--card`, `--muted`, `--link`, `--chart-1` to `--chart-6`, `--success`, `--warning`, `--destructive`, `--font-sans`, `--font-mono`), its components as classes (`.ui-btn`, `.ui-seg`, `.ui-range`, `.ui-table`, `.ui-chip`, `.ui-status`, `.ui-menu`, `.ui-pane`, `.ui-float`), icons (`<i data-icon="check"></i>`), and `window.ui` charts (`ui.line`, `ui.bars`, `ui.stack`, `ui.sparkline`, `ui.tween`, `ui.format`). For the full list with options, read the Tokens, The kit, and Color sections of `reference/views.md`. Its frame, layout, and type rules are for a small inline view and do not apply to a page, and `ui.download` does nothing in a page.
-
-`/_amp/page.css` is the page kit: the layout and type of a page people read. Use it for explainers, outcome pages, drafts, and small sites, not for app mockups. It sets type at the scale of Amp's own interface (14px body, 20px headline), hides any label above the title, and puts figures on the page instead of in boxes.
-
-- `<main class="page">` is the reading column. Its direct children are the page's parts. Add `page-wide` to a child to let it span wider (figures, tables) or `page-full` for the whole width. Never put running text in a wide part.
-- `page-header` opens the page: `<h1>` (the point, as a sentence), `page-lede` (one or two sentences), and an optional `page-meta` row. Never put a label above the `<h1>`; the kit hides `page-kicker`. An outcome page in a Space has no `<h1>`, because Amp shows its title above it; it opens with the lede.
-- Plain `<h2>`, `<h3>`, `<p>`, `<ul>`, `<ol>`, `<blockquote>` with `<cite>`, `<pre><code>`, `<table>` (with `page-num` on numeric cells and `page-accent` on the row that matters), and `<hr>` are styled. `page-muted` and `page-small` are for secondary text.
-- `<figure>` holds a picture and its `<figcaption>`. Put a diagram, chart, or anything interactive in a `page-stage` inside the figure, with its controls in a `page-controls` row above the drawing.
-- `page-callout` is a remark set apart from the column, opened by a `<strong>` title; `data-tone="info|success|warning|danger"` adds a dot. At most one per page, for something the reader must not miss.
-- `ol.page-steps` is a sequence the reader follows in order, each `<li>` an `<h3>` and one `<p>`. `page-columns` is two to four parallel points. `page-stats` holds `page-stat` blocks (`<strong>` number, `<span>` what it counts, `<small>` comparison), only for real numbers the page is about. `page-split` puts text beside a figure.
-- A site with several pages has a `page-nav` bar before `<main>` (the site's name in a `<span>`, then a link per page, the current one with `aria-current="page"`), a `page-pager` at the foot of each page (`<a rel="prev">`, `<a rel="next">`, each with a `<small>` label), and `page-cards` of `a.page-card` links on the first page. Each file repeats the bar, so keep it to five links or fewer.
-- `page-footer` is the small print at the end: sources and how numbers were computed.
-- Variables: `--page-accent` (default `var(--chart-1)`), `--page-measure`, `--page-wide`, and `--page-display` (set it to `var(--page-serif)` for serif headlines).
-
-## Build the kind of page you need
-
-Read the reference for the kind, and start from its example by copying the example's files and replacing its content. Each example is complete and follows these rules.
-
-- An explainer, lesson, or guide: `reference/explainers.md`, `examples/explainer/` (three linked pages on consistent hashing, each with an interactive figure).
-- A landing page or another small site people read: the same example's page kit parts (`page-nav`, `page-header`, `page-cards`, `page-columns`, `page-stats`). The reference's rules on figures apply only where the page has something to show.
-- A mockup or prototype of an app or a flow: `reference/mockups.md`, `examples/mockup/` (three screens of a deploy console, with a working decision).
-- A canvas animation, simulation, or game: `reference/canvas.md`, `examples/canvas/` (a small paddle game).
-- A draft for someone to send, such as an email or a message: `examples/email/` (the email as it will arrive).
-
-## Check the pages in a browser before publishing
-
-With a shell and a browser, look at every page before you publish. Without either, publish and tell the user you could not preview the pages.
-
-1. Write the files in a folder.
-2. Run `node scripts/preview.mjs <folder> --check`. It lists files that cannot be published, references to other hosts, links to missing files, and pages without a title.
-3. Start `node scripts/preview.mjs <folder> --port 4173` in the background. It serves the folder as Amp does, with the kit and the same content security policy, and prints each page's address.
-4. Open every page at 1280 and at 390 wide and take a screenshot of each. Add `?theme=dark` to an address to see the dark theme; the choice sticks until `?theme=light`. Look at each screenshot.
-5. Use every control once and take a screenshot of the result. Check the browser console for errors: a blocked request there is a file that will not load when published.
-6. Fix what you see and look again. Stop the preview when you are done.
-
-Look for: text or figures cut off or overflowing sideways at 390, a first screen that does not show the point, a control that changes nothing, a number in the text that disagrees with the figure, a color that disappears in one theme, and everything in the check at the end of `reference/design.md`.
-
-After the first publish, look only at the pages you changed.
-
-## Publish and edit
-
-- Publish with `action: "publish"`, `kind: "pages"`, a `title` (the thing's name, two to four words), and one `files` entry per file. Pass files you wrote to disk by `source_path` instead of repeating their text in `content`.
-- Link the artifact in your reply with a Markdown link and say in one or two lines what it shows and what the reader can try. Do not walk through its contents.
-- Change published pages with `file_edits` on the files that change, and publish small changes as you go: the user watches the page update. Add a page by publishing its file together with the edits that link to it from the other pages.
-- You cannot see which page the reader is on. When a request fits more than one page and names none, ask which.
-
-## Gotchas
-
-- A token's value is text such as `light-dark(#18181b, #ececee)`. CSS and SVG attributes understand it; a canvas `fillStyle` does not. For a canvas, read the color through an element, as `examples/canvas/game.js` does.
-- A `.ui-seg` control reports a change with a `change` event whose `event.detail.value` is the chosen button's `data-value`. Set `aria-selected="true"` on the selected button when you render from state.
-- Scope your own CSS to your own classes. A bare `p` or `h2` rule in your stylesheet restyles the kit's parts, the ones inside figures and cards included.
-- A page that draws after it loads, such as one that fetches `data.json` first, flashes empty when a publish reloads it. Call `const done = window.amp?.hold?.()` at the top of the script and `done?.()` once the page has drawn; Amp then swaps in the new page only when it is ready.
+To update, start from the current revision, edit the HTML and repeat the call with the same `artifact_id` and the revision you edited as `base_revision`. If it has changed, read the latest version and reapply your changes before publishing.

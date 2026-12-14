@@ -1,6 +1,6 @@
 ---
 name: creating-artifacts
-description: 'Creates documents, inline visuals, pages, and slide decks attached to a thread. Use for plans, proposals, reports, notes, and checklists people will review or keep. Use when asked to chart, plot, graph, visualize, diagram, build a dashboard, explain a race or where time goes, show a calculation, sketch a layout, mock up a UI, prototype a flow, or compare designs. Covers interactive explainers, tutorials, small sites, landing pages, canvas animations, simulations, and small games. Use for slides, presentations, pitches, keynotes, and turning a document or findings into a deck.'
+description: 'Creates documents, inline visuals, and portable HTML artifacts. Use for plans, proposals, reports, notes, and checklists people will review or keep. Use when asked to chart, plot, graph, visualize, diagram, build a dashboard, explain a race or where time goes, show a calculation, sketch a layout, mock up a UI, prototype a flow, or compare designs. Covers interactive explainers, tutorials, small sites with navigation, landing pages, canvas animations, simulations, and small games. Use for slides, presentations, pitches, keynotes, and turning a document or findings into a deck.'
 metadata:
   web-ui-only: true
 ---
@@ -12,7 +12,7 @@ An artifact is content attached to a thread that people can open and share. Choo
 ## Choose the kind
 
 - Use a document (`kind: "document"`) for prose people read, edit, or comment on in place. Write it as Markdown.
-- Use pages (`kind: "pages"`) for a slide deck or a small site that opens beside the thread. Choose pages for a prototype with several screens, an interactive lesson, or work that needs the whole pane or many rounds of edits.
+- Only when the `artifact` tool offers `kind: "pages"`, use it for a presentation, dashboard, site with navigation, interactive lesson, multi-screen prototype, game, or other experience that needs the full pane. Build one standalone HTML file that also works offline outside Amp. If `pages` is absent, use the existing document or visual workflow instead, such as a slide outline in a document or an inline dashboard in a visual.
 - Use a visual (`kind: "visual"`) for one self-contained HTML view shown inline in a reply or document:
   - Data: a trend over time, a ranking, a distribution, or a comparison across more than about six values.
   - Systems: any diagram, such as an architecture, flowchart, sequence, state machine, timeline, race between callers, tree, or commit graph, including small static ones.
@@ -34,8 +34,7 @@ An artifact is content attached to a thread that people can open and share. Choo
 
 ## How to build one
 
-- For a slide deck, read `reference/slides.md` before writing files. It covers the deck kit, slide layouts, and checking every slide with `scripts/contact-sheet.mjs`.
-- For all other pages, read `reference/pages.md` before writing files. It covers the page kit, examples by task, and previewing with `scripts/preview.mjs`.
+- For `pages`, read `reference/pages.md` for the file and publishing rules. For slides also read `reference/slides.md` and start from `examples/slides.html`. For navigation and interactive data, start from `examples/dashboard.html`.
 - For a document, read `reference/documents.md`, then the closest example document in `examples/` it lists.
 - For a visual, read `reference/views.md` first: it covers the frame the page renders in, Amp's color tokens, the view kit, and the house style. Then read the reference for the kind of visual:
   - `reference/charts.md` for charts, distributions, calculations, comparison and decision matrices, tables, and dashboards.

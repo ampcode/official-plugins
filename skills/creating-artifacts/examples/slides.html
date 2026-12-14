@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>East gate trial</title>
+		<style>
+			body {
+				margin: 0;
+				background: #faf8ef;
+				color: #172e2a;
+				font:
+					1rem system-ui,
+					sans-serif;
+			}
+			main {
+				min-height: calc(100dvh - 5rem);
+				display: grid;
+				align-items: center;
+			}
+			section {
+				padding: 5vw 9vw;
+				font-size: clamp(1.2rem, 3vw, 2.5rem);
+			}
+			h1 {
+				margin: 0;
+				font:
+					500 2em/1.05 Georgia,
+					serif;
+				max-width: 20ch;
+				text-wrap: balance;
+			}
+			p {
+				max-width: 45ch;
+			}
+			small {
+				color: #49625b;
+				font-size: 0.65em;
+			}
+			nav {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				gap: 1rem;
+				min-height: 5rem;
+			}
+			button {
+				font: inherit;
+				padding: 0.7rem 1rem;
+				background: #165748;
+				color: white;
+				border: none;
+				border-radius: 0.3rem;
+				cursor: pointer;
+			}
+			button:disabled {
+				background: #dedfd8;
+				color: #555;
+				cursor: default;
+			}
+			@page {
+				size: landscape;
+				margin: 0;
+			}
+			@media print {
+				body {
+					background: white;
+				}
+				main {
+					display: block;
+					min-height: 0;
+				}
+				nav {
+					display: none;
+				}
+				section,
+				section[hidden] {
+					display: block;
+					padding: 1in;
+					font-size: 20pt;
+					break-inside: avoid;
+				}
+				section + section {
+					break-before: page;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main aria-live="polite">
+			<section id="trial">
+				<h1>Open the east gate for the morning rush</h1>
+				<p>Try a second entrance at Central Station before buying more turnstiles.</p>
+				<small>Station operations proposal · Example data</small>
+			</section>
+			<section id="traffic" hidden>
+				<h1>Half the morning traffic passes through Central</h1>
+				<p>
+					Central saw 600 of the network’s 1,200 entries between 7 and 9 am. The east gate stayed
+					closed.
+				</p>
+				<small>Monday gate counts · Example data</small>
+			</section>
+			<section id="decision" hidden>
+				<h1>Test it for one week</h1>
+				<p>
+					Staff the east gate from 7 to 9 am. Compare the longest wait at both entrances with last
+					week’s wait at the main gate.
+				</p>
+				<small>Keep the change only if the longest wait falls.</small>
+			</section>
+		</main>
+		<nav aria-label="Slides">
+			<button id="prev">Previous</button>
+			<output id="count"></output>
+			<button id="next">Next</button>
+		</nav>
+		<script>
+			const slides = [...document.querySelectorAll('main section')]
+			const previous = document.querySelector('#prev')
+			const next = document.querySelector('#next')
+			let current
+			function render() {
+				current = Math.max(
+					0,
+					slides.findIndex((slide) => slide.id === location.hash.slice(1)),
+				)
+				slides.forEach((slide, i) => (slide.hidden = i !== current))
+				previous.disabled = current === 0
+				next.disabled = current === slides.length - 1
+				document.querySelector('#count').textContent = `${current + 1} / ${slides.length}`
+				window.scrollTo(0, 0)
+			}
+			function go(index) {
+				if (slides[index]) location.hash = slides[index].id
+			}
+			previous.onclick = () => go(current - 1)
+			next.onclick = () => go(current + 1)
+			addEventListener('keydown', (event) => {
+				if (
+					event.altKey ||
+					event.ctrlKey ||
+					event.metaKey ||
+					event.target.closest('input, textarea, select, [contenteditable]')
+				)
+					return
+				const targets = {
+					ArrowLeft: current - 1,
+					ArrowRight: current + 1,
+					Home: 0,
+					End: slides.length - 1,
+				}
+				if (Object.hasOwn(targets, event.key)) {
+					event.preventDefault()
+					go(targets[event.key])
+				}
+			})
+			addEventListener('hashchange', render)
+			render()
+		</script>
+	</body>
+</html>

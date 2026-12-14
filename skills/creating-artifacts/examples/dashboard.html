@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Station traffic</title>
+		<style>
+			body {
+				max-width: 42rem;
+				margin: 6vh auto;
+				padding: 0 5%;
+				color: #192b35;
+				font:
+					1rem/1.5 system-ui,
+					sans-serif;
+				font-variant-numeric: tabular-nums;
+			}
+			h1 {
+				font-size: 1.7rem;
+				margin-bottom: 0.4rem;
+			}
+			nav {
+				display: flex;
+				gap: 1.5rem;
+				border-bottom: 1px solid #ccd4dd;
+				margin: 2rem 0;
+			}
+			a {
+				padding: 0.65rem 0;
+				color: #41607b;
+				text-decoration: none;
+			}
+			a[aria-current] {
+				color: #004faf;
+				border-bottom: 3px solid;
+			}
+			select {
+				font: inherit;
+				padding: 0.4rem;
+				margin-left: 0.5rem;
+			}
+			h2 {
+				font-size: 1.25rem;
+			}
+			ol {
+				list-style: none;
+				padding: 0;
+			}
+			li {
+				display: grid;
+				grid-template-columns: 6rem 1fr 3rem;
+				gap: 0.5rem;
+				align-items: center;
+				margin: 1.25rem 0;
+				text-align: right;
+			}
+			li span {
+				text-align: left;
+			}
+			i {
+				height: 1.2rem;
+				background: #99adbf;
+			}
+			li:first-child i {
+				background: #005cc5;
+			}
+			table {
+				width: 100%;
+				border-collapse: collapse;
+			}
+			th,
+			td {
+				text-align: right;
+				padding: 0.6rem 0;
+				border-bottom: 1px solid #ccd4dd;
+			}
+			th:first-child,
+			td:first-child {
+				text-align: left;
+			}
+			footer {
+				color: #465b6c;
+				font-size: 0.875rem;
+				margin-top: 3rem;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Station traffic</h1>
+		<label
+			>Monday<select id="period">
+				<option value="am">7 to 9 am</option>
+				<option value="pm">5 to 7 pm</option>
+			</select></label
+		>
+		<nav><a href="#ranking">Ranking</a><a href="#details">Counts and shares</a></nav>
+		<main>
+			<h2 aria-live="polite"></h2>
+			<section id="ranking"><ol aria-label="Entries by station"></ol></section>
+			<section id="details" hidden>
+				<table>
+					<thead>
+						<tr>
+							<th>Station</th>
+							<th>Entries</th>
+							<th>Share</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</section>
+		</main>
+		<footer>Example data from Monday gate counts. Each entry counts once, including return trips.</footer>
+		<script>
+			const stations = [
+				{ name: 'Central', am: 600, pm: 300 },
+				{ name: 'Harbor', am: 360, pm: 500 },
+				{ name: 'Market', am: 240, pm: 200 },
+			]
+			const period = document.querySelector('select')
+			function renderData() {
+				const rows = stations
+					.map((s) => ({ name: s.name, count: s[period.value] }))
+					.sort((a, b) => b.count - a.count)
+				const total = rows.reduce((sum, row) => sum + row.count, 0)
+				document.querySelector('h2').textContent =
+					`${rows[0].name} leads with ${rows[0].count} of ${total.toLocaleString('en-US')} entries`
+				const list = document.querySelector('ol')
+				const table = document.querySelector('tbody')
+				list.replaceChildren()
+				table.replaceChildren()
+				for (const { name, count } of rows) {
+					const item = document.createElement('li')
+					const label = document.createElement('span')
+					label.textContent = name
+					const bar = document.createElement('i')
+					bar.style.width = `${(100 * count) / rows[0].count}%`
+					item.append(label, bar, String(count))
+					list.append(item)
+					const row = table.insertRow()
+					for (const value of [name, count, `${Math.round((100 * count) / total)}%`])
+						row.insertCell().textContent = value
+				}
+			}
+			function navigate() {
+				const view = location.hash === '#details' ? '#details' : '#ranking'
+				for (const link of document.querySelectorAll('nav a')) {
+					const active = link.hash === view
+					document.querySelector(link.hash).hidden = !active
+					if (active) link.setAttribute('aria-current', 'page')
+					else link.removeAttribute('aria-current')
+				}
+			}
+			period.onchange = renderData
+			addEventListener('hashchange', navigate)
+			renderData()
+			navigate()
+		</script>
+	</body>
+</html>
