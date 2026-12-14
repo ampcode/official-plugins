@@ -10,7 +10,7 @@ metadata:
 
 An outcome page is the one place people in a Space look at a piece of work. They judge the work from it in under a minute and open the thread behind it only when they want detail. So the page shows where the work ends up, not how it gets there: what the end state is or looks like, what changes for the people who use it, and the evidence that it works.
 
-It is a pages artifact (`artifact` tool, `kind: "pages"`), even when it is mostly a plan: a page can lay out the information in whatever form reads best and lets people act on it from the page. Load the `creating-pages` skill for how to build one; this skill covers what makes a page a good outcome page. Only when the `artifact` tool offers no `pages` kind, publish a document instead.
+It is a pages artifact (`artifact` tool, `kind: "pages"`), even when it is mostly a plan: a page can lay out the information in whatever form reads best and lets people act on it from the page. Load `creating-artifacts` and follow `reference/pages.md` for a site or `reference/slides.md` for a deck.
 
 ## What the page holds
 
@@ -45,18 +45,18 @@ Lay the page out by what the reader needs to see and do. These are starting poin
 - Investigation, research, or a question: the answer first, then the findings with where each came from, and how sure you are.
 - Security finding: severity and impact first, who is affected, and the fix status. Keep exploit detail in the thread.
 - Design exploration or proposal: a mockup with the options side by side and today's behavior as a baseline.
-- Something for a person to send, such as an email, a message, or a reply to a customer: the draft itself, laid out as it will arrive, with Send offered as a suggested reply. The `creating-pages` skill has an email example.
-- A large effort with several parts, a migration, or a launch story: slides, one slide per point; the `creating-slides` skill covers decks.
+- Something for a person to send, such as an email, a message, or a reply to a customer: the draft itself, laid out as it will arrive, with Send offered as a suggested reply. See `examples/email/` in `creating-artifacts`.
+- A large effort with several parts, a migration, or a launch story: slides, one slide per point.
 - Writing, such as a blog post, a news item, or documentation: the page is the piece itself, with a one-line summary at the top.
 
 Add screenshots and recordings to the page as binary files, by `source_path`. For a code change, show the one or two hunks a reviewer should judge in a `<pre>` with the file named above it; never paste a whole diff. To let people try the running result, link its portal; a portal lives only as long as its orb, so it adds to a screenshot and never replaces it.
 
 ## Make it look designed
 
-People judge the work partly by how the page looks, and a page that looks generated reads as unconsidered work. Follow the creating-pages skill's `reference/design.md`, and for an outcome page in particular:
+People judge the work partly by how the page looks, and a page that looks generated reads as unconsidered work. Follow the `creating-artifacts` skill's `reference/design.md`, and for an outcome page in particular:
 
 - The picture is the one emphasized thing. The summary, bullets, and evidence around it are plain text under small headings, never a set of cards, tiles, stat rows, or boxed callouts.
-- Check the page at 390 wide before you publish, as the creating-pages skill describes. A table wider than three columns becomes a list there, and a mockup or diagram scales with the pane instead of keeping a desktop width.
+- Check the page at 390 wide before you publish, as `reference/pages.md` describes. A table wider than three columns becomes a list there, and a mockup or diagram scales with the pane instead of keeping a desktop width.
 - Never put a label above the title, such as "Proposed", "Ready for review", or "Example data". The `Outcome` property already shows the state above the page; say anything more in the summary sentence, and put "Example data" in the footer.
 
 ## Let people act

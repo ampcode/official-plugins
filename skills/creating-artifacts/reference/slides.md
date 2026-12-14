@@ -1,14 +1,6 @@
----
-name: creating-slides
-description: "Creates slide decks as pages artifacts with Amp's deck kit: presentations people page through or present full screen, such as a pitch, a product or quarterly review, a project update, a proposal, a talk, an onboarding or teaching deck, or the slide version of a report. Covers the storyline, one idea per slide, the kit's slide layouts (title, section, statement, big numbers, bars, charts and diagrams in SVG, steps, tables, quotes), a deck's colors and type, checking every slide with a contact sheet, and editing one slide at a time. Use when asked for slides, a deck, a presentation, a pitch, a keynote, or to turn a document, plan, or findings into slides. Not for one chart or diagram (a visual) or for a document people read and comment on; the creating-artifacts skill covers those."
-metadata:
-  feature: artifact-pages
-  web-ui-only: true
----
-
 # Creating Slides
 
-A deck is a pages artifact (`artifact` tool, `kind: "pages"`) built with Amp's deck kit. The reader pages through it in a pane beside the thread, presents it full screen, and prints it one slide per page. Each slide is its own small HTML file, so you change one slide with one short edit and the reader stays on the slide they were looking at. The `artifact` tool's description covers publishing and editing files; this skill covers how to make the deck good.
+A deck is a pages artifact (`artifact` tool, `kind: "pages"`) built with Amp's deck kit. The reader pages through it in a pane beside the thread, presents it full screen, and prints it one slide per page. Each slide is its own small HTML file, so you change one slide with one short edit and the reader stays on the slide they were looking at.
 
 ## The standard
 

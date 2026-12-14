@@ -61,7 +61,7 @@ Most pages are documents: a plan, a result, a report, an email, a chart. Design 
 
 ## Check before publishing
 
-Take the screenshots the creating-pages skill asks for, then look at each one for these, and fix what you find:
+Take the screenshots `reference/pages.md` asks for, then look at each one for these, and fix what you find:
 
 1. Squint: is the one emphasized thing the first thing you see? If two things compete, quiet one.
 2. Removal: name each box, label, icon, rule, and color on the page and what it tells the reader. Delete each one whose removal loses nothing, and do not replace it with another ornament.

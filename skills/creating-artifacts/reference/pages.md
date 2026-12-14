@@ -1,20 +1,6 @@
----
-name: creating-pages
-description: "Creates pages artifacts: small sites of several HTML pages that open in a pane beside the thread and update in place as you edit them. Use for a visual explainer or interactive lesson with figures the reader can change, a clickable mockup or prototype with several screens or states, a small site such as a landing page or a guide, and a canvas animation, simulation, or micro game. Covers Amp's page kit and view kit, laying out files so edits stay small, keeping the reader's place across edits, previewing in a browser, and publishing. Use when asked to make an existing page look better, to explain something visually, build an interactive explainer or tutorial, mock up or prototype a flow or an app with more than one screen, make a web page or mini site, or make an animation or small game. Not for slide decks (creating-slides) or for one chart, diagram, or small mockup shown inline in a reply (a visual, in creating-artifacts)."
-metadata:
-  feature: artifact-pages
-  web-ui-only: true
----
-
 # Creating Pages
 
-A pages artifact (`artifact` tool, `kind: "pages"`) is a folder of HTML, CSS, and JavaScript files that Amp serves as a small site. It opens in a pane beside the thread, fills that pane, and reloads in place each time you publish, with the reader still on the page and at the scroll position they were at. The `artifact` tool's description covers publishing and editing files. This skill covers what to build and how to make it look and work well.
-
-## Choose pages or something else
-
-- One chart, diagram, calculator, or small mockup that belongs inside your reply is a visual. Prose people read and comment on is a document. The `creating-artifacts` skill covers both.
-- Slides people page through or present are a deck: use the `creating-slides` skill.
-- Make pages when the work has more than one screen, is too large for the reply column, needs the whole pane (an app mockup, a game), or will be edited over many turns.
+A pages artifact (`artifact` tool, `kind: "pages"`) is a folder of HTML, CSS, and JavaScript files that Amp serves as a small site. It opens in a pane beside the thread, fills that pane, and reloads in place each time you publish, with the reader still on the page and at the scroll position they were at.
 
 ## The standard
 
@@ -43,7 +29,7 @@ Every pages artifact serves Amp's own files under `/_amp/`. Link them with absol
 <script src="/_amp/ui.js"></script>
 ```
 
-`/_amp/ui.css` and `/_amp/ui.js` are the view kit that visuals use: Amp's color tokens (`--background`, `--foreground`, `--muted-foreground`, `--border`, `--card`, `--muted`, `--link`, `--chart-1` to `--chart-6`, `--success`, `--warning`, `--destructive`, `--font-sans`, `--font-mono`), its components as classes (`.ui-btn`, `.ui-seg`, `.ui-range`, `.ui-table`, `.ui-chip`, `.ui-status`, `.ui-menu`, `.ui-pane`, `.ui-float`), icons (`<i data-icon="check"></i>`), and `window.ui` charts (`ui.line`, `ui.bars`, `ui.stack`, `ui.sparkline`, `ui.tween`, `ui.format`). For the full list with options, load the `creating-artifacts` skill and read the Tokens, The kit, and Color sections of its `reference/views.md`. Its frame, layout, and type rules are for a small inline view and do not apply to a page, and `ui.download` does nothing in a page.
+`/_amp/ui.css` and `/_amp/ui.js` are the view kit that visuals use: Amp's color tokens (`--background`, `--foreground`, `--muted-foreground`, `--border`, `--card`, `--muted`, `--link`, `--chart-1` to `--chart-6`, `--success`, `--warning`, `--destructive`, `--font-sans`, `--font-mono`), its components as classes (`.ui-btn`, `.ui-seg`, `.ui-range`, `.ui-table`, `.ui-chip`, `.ui-status`, `.ui-menu`, `.ui-pane`, `.ui-float`), icons (`<i data-icon="check"></i>`), and `window.ui` charts (`ui.line`, `ui.bars`, `ui.stack`, `ui.sparkline`, `ui.tween`, `ui.format`). For the full list with options, read the Tokens, The kit, and Color sections of `reference/views.md`. Its frame, layout, and type rules are for a small inline view and do not apply to a page, and `ui.download` does nothing in a page.
 
 `/_amp/page.css` is the page kit: the layout and type of a page people read. Use it for explainers, outcome pages, drafts, and small sites, not for app mockups. It sets type at the scale of Amp's own interface (14px body, 20px headline), hides any label above the title, and puts figures on the page instead of in boxes.
 

@@ -1,28 +1,23 @@
 ---
 name: creating-artifacts
-description: 'Creates artifacts, the documents and visuals attached to a thread that people open, comment on, and share. A document is rich Markdown: a plan, proposal, write-up, comparison, notes, or checklist. A visual, also called a view, is an interactive HTML page rendered inline in a reply: a chart, graph, diagram, dashboard, calculator, or UI mockup. Use for a document someone will review or keep; for a chart of data, such as a trend, ranking, distribution, or comparison; for any diagram, such as an architecture, flowchart, sequence diagram, state machine, timeline, race condition, or file tree; for a calculation the reader can change; and for UI experiments: mocking up a component or screen, prototyping an interaction, sketching a layout, or comparing design directions. Use when asked to write something up, chart, plot, graph, visualize, diagram, explain a race or where time goes, show how a number is computed, build a dashboard, mock up, prototype, or sketch.'
+description: 'Creates documents, inline visuals, pages, and slide decks attached to a thread. Use for plans, proposals, reports, notes, and checklists people will review or keep. Use when asked to chart, plot, graph, visualize, diagram, build a dashboard, explain a race or where time goes, show a calculation, sketch a layout, mock up a UI, prototype a flow, or compare designs. Covers interactive explainers, tutorials, small sites, landing pages, canvas animations, simulations, and small games. Use for slides, presentations, pitches, keynotes, and turning a document or findings into a deck.'
 metadata:
   web-ui-only: true
 ---
 
 # Creating Artifacts
 
-An artifact is content attached to this thread that people open, comment on, and share from the thread page. It is one of two kinds, chosen with the `artifact` tool's `kind`:
-
-- A document (`kind: "document"`) is rich text you write as Markdown. People read it, edit it, and comment on its text in place. Use it for plans, proposals, investigation and research write-ups, comparisons, notes, and checklists.
-- A visual (`kind: "visual"`), also called a view, is one self-contained HTML page that the Amp web UI renders inline in your reply and inside documents. Use it for charts, diagrams, dashboards, calculators, and UI mockups.
-
-The `artifact` tool's description covers publishing, revisions, edits, comments, folders, and embeds. This skill covers which kind to make and how to make it good.
+An artifact is content attached to a thread that people can open and share. Choose the `artifact` tool’s `kind` by how people will use it. The tool description covers publishing, revisions, edits, comments, folders, and embeds.
 
 ## Choose the kind
 
-- Prose the reader reads, edits, or comments on is a document. Write it as Markdown, not as a visual: people comment only on a document's text, and a visual cannot be edited in place.
-- Make a visual when seeing answers the question faster than reading:
+- Use a document (`kind: "document"`) for prose people read, edit, or comment on in place. Write it as Markdown.
+- Use pages (`kind: "pages"`) for a slide deck or a small site that opens beside the thread. Choose pages for a prototype with several screens, an interactive lesson, or work that needs the whole pane or many rounds of edits.
+- Use a visual (`kind: "visual"`) for one self-contained HTML view shown inline in a reply or document:
   - Data: a trend over time, a ranking, a distribution, or a comparison across more than about six values.
   - Systems: any diagram, such as an architecture, flowchart, sequence, state machine, timeline, race between callers, tree, or commit graph, including small static ones.
   - Derivations: how a number is computed, with inputs the reader can change.
   - Design: a quick UI experiment, such as a component or screen mockup, an interaction prototype, a layout wireframe, or two or three design directions side by side.
-  - Any request to chart, plot, graph, visualize, diagram, mock up, prototype, sketch, try out a UI idea, or build a dashboard.
 - A document that needs a picture is a document with visuals embedded in it. Publish each visual on its own and put its image line in the document where the prose refers to it. Do not build one large visual that carries the prose.
 - A short answer, a short list, a table of a few rows, or one or two numbers stays in your reply as Markdown. A code change summary shows the diff, not a visual.
 
@@ -39,6 +34,8 @@ The `artifact` tool's description covers publishing, revisions, edits, comments,
 
 ## How to build one
 
+- For a slide deck, read `reference/slides.md` before writing files. It covers the deck kit, slide layouts, and checking every slide with `scripts/contact-sheet.mjs`.
+- For all other pages, read `reference/pages.md` before writing files. It covers the page kit, examples by task, and previewing with `scripts/preview.mjs`.
 - For a document, read `reference/documents.md`, then the closest example document in `examples/` it lists.
 - For a visual, read `reference/views.md` first: it covers the frame the page renders in, Amp's color tokens, the view kit, and the house style. Then read the reference for the kind of visual:
   - `reference/charts.md` for charts, distributions, calculations, comparison and decision matrices, tables, and dashboards.
