@@ -14,6 +14,41 @@ Show the answer or working state first. Use headings and space to group related 
 - Lesson: show a concrete example and let the reader change one input to see the consequence. Prototype: open at the decision and make the whole path through it work, including going back.
 - Animation or game: size the canvas to its container, support pointer and keyboard input, and pause the loop when hidden. Provide a way to stop motion.
 
+## Let the reader act in Amp
+
+Use ordinary buttons where the reader makes a decision. Start them `hidden` so they stay out of downloads. Amp reveals the actions this reader can use. Keep the page useful without them.
+
+```html
+<button hidden data-amp-action="changes" data-amp-file="src/retry.ts">View Changes</button>
+<button hidden data-amp-action="send" data-amp-message="Run the retry tests">Run Tests</button>
+<button hidden data-amp-action="ship">Ship</button>
+<amp-composer placeholder="Ask about retries…"></amp-composer>
+```
+
+- Send buttons, reply forms and `window.amp?.send(text)` send immediately. Make the button clear about what it sends. Use `window.amp?.draft(text)` to fill an empty Amp editor when the reader should edit first. Messages and drafts hold up to 4000 characters.
+- Call `window.amp?.ship()` to review the project's Ship prompt or `window.amp?.openChanges(path)` for a changed file. Trigger actions only from a user click. Never claim a request succeeded.
+- `data-amp-action="draft"` uses `data-amp-message`. For a custom form, use `<form hidden data-amp-action="reply"><textarea name="message"></textarea><button>Send</button></form>`. The page can read this form. Prefer `amp-composer` for private replies.
+- Amp renders the composer and live changes below the HTML, outside its reach. Use `<amp-changes summary></amp-changes>` for the current comparison or `<amp-changes file="src/retry.ts"></amp-changes>` for one file. Use one per page. To open a specific hunk, add `data-amp-excerpt="retry"` to the Changes button and put the unified diff in `<pre id="retry">`.
+
+## Render a published diff
+
+For a snapshot everyone with the artifact can see, use Pierre directly. Amp supplies `FileDiff` via an import map on the hosted page and embeds it in downloads. Only the static import below is supported. Keep a readable fallback for the local source file, which has no import map. Use actual code and escape HTML and script endings.
+
+```html
+<div id="diff"><pre>- const limit = 2
++ const limit = 3</pre></div>
+<script type="module">
+  import { FileDiff } from '@pierre/diffs'
+  const containerWrapper = document.getElementById('diff')
+  containerWrapper.replaceChildren()
+  new FileDiff({ diffStyle: 'unified' }).render({
+    containerWrapper,
+    oldFile: { name: 'retry.ts', contents: 'const limit = 2\n' },
+    newFile: { name: 'retry.ts', contents: 'const limit = 3\n' }
+  })
+</script>
+```
+
 ## Check and publish
 
 Open the file directly in a browser with networking off. Inspect it at desktop width and 390px wide. Exercise every control, follow links and go back, reload a deep link, and check for overflow, missing resources and console errors. If you cannot preview it, say what went unchecked.

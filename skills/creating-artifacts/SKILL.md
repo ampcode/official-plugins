@@ -34,7 +34,7 @@ An artifact is content attached to a thread that people can open and share. Choo
 
 ## How to build one
 
-- For `pages`, read `reference/pages.md` for the file and publishing rules. For slides also read `reference/slides.md` and start from `examples/slides.html`. For navigation and interactive data, start from `examples/dashboard.html`.
+- For `pages`, read `reference/pages.md` for publishing and optional Amp controls: editable replies, quick actions, Ship, and opening diff highlights in Changes. For slides also read `reference/slides.md` and start from `examples/slides.html`. For navigation and interactive data, start from `examples/dashboard.html`.
 - For a document, read `reference/documents.md`, then the closest example document in `examples/` it lists.
 - For a visual, read `reference/views.md` first: it covers the frame the page renders in, Amp's color tokens, the view kit, and the house style. Then read the reference for the kind of visual:
   - `reference/charts.md` for charts, distributions, calculations, comparison and decision matrices, tables, and dashboards.
