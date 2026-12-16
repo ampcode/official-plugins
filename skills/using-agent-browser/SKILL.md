@@ -144,7 +144,10 @@ Record with `scripts/action-video.mjs` in this skill's base directory. It needs 
 ffmpeg, and it uses a project's own `node_modules/.bin/agent-browser` when the working directory
 has one. Use the hover wrapper above and pass `--restore` from the first `open` onward. The
 recorder passes `--restore` on every command. Adding it mid-session can relaunch Chrome and
-lose the page and viewport. `start` refuses `about:blank` and sessions that report
+lose the page and viewport. The recorder passes no other flags, so a session that needs `--args`
+or `--allow-file-access` relaunches on its first recorder command; set `AGENT_BROWSER_ARGS` or
+`AGENT_BROWSER_ALLOW_FILE_ACCESS=1` with `export` before the first `open` instead, so every
+command carries it. `start` refuses `about:blank` and sessions that report
 `(hover: none)`. Start from a settled state and route every browser command between
 `start` and `stop` through the recorder:
 
