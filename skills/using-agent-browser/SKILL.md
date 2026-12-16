@@ -17,14 +17,16 @@ refs, sessions, restore, and recording. This skill adds only what the orb enviro
   the user needs portal URLs, so share the portal URL with the user and never the localhost URL you
   browsed.
 - If Chrome is missing, run `agent-browser install`.
-- For a self-signed HTTPS dev server, pass `--ignore-https-errors` and
-  `--args "--allow-running-insecure-content"` on the first `open`. Prefer an HTTP port when the
-  server offers one.
-- Launch flags such as `--args`, `--executable-path`, and `--ignore-https-errors` take effect when
-  the session's browser starts. Pass them only on the first `open`, or identically on every
-  command. Passing different flags, or passing `--args` again after commands without it, silently
-  relaunches Chrome, which drops page state and the 2x viewport. To add a flag to a running
-  session, `close` it and reopen with the flag.
+- For a self-signed HTTPS dev server, pass `--ignore-https-errors` on the first `open`. Prefer an
+  HTTP port when the server offers one.
+- Launch flags take effect when the session's browser starts. A command whose launch flags differ
+  from the session's silently relaunches Chrome, which drops page state and the 2x viewport. Pass
+  `--args` and `--allow-file-access` identically on every command in the session, since a command
+  that leaves them out counts as different. `--executable-path`, `--init-script`, `--restore`, and
+  `--ignore-https-errors` can go on the first `open` only. To add a launch flag to a running
+  session, `close` it and reopen with every flag the session needs. A `file://` page needs
+  `--allow-file-access` only when its scripts read local files with `fetch` or XHR; the page and
+  its linked stylesheets, scripts, and images load without it.
 - `--args` splits on every comma, so a comma-valued Chrome flag cannot go through it; use an
   `--executable-path` wrapper instead (see Hover-gated UI).
 - Save every screenshot and recording the user should see under `.amp/in/artifacts/` by absolute
@@ -272,5 +274,7 @@ returns `Fake Default Audio Input`.
   calls in a session and cause `Identifier has already been declared`.
 - The orb's agent-browser build has no runtime `addinitscript` command. Pass `--init-script <path>`
   when launching the browser instead.
-- If `open` lands on `about:blank` or `snapshot` shows `(no interactive elements)` for a local
-  HTTPS server, relaunch with the HTTPS flags from Environment on the first `open`.
+- If `get url` shows `about:blank` after earlier commands had the page open, a command relaunched
+  Chrome with different launch flags (see Environment); `close` the session and reopen it with
+  every flag it needs. If a local HTTPS server shows a `Privacy error` page, reopen it with
+  `--ignore-https-errors`.
