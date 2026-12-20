@@ -17,10 +17,11 @@ There are no runtime dependencies: SQLite comes from `node:sqlite` and crypto fr
 | --- | --- | --- |
 | `AMP_OAUTH_CLIENT_ID` | `amp secrets set … --box … --deployment … --env` | Sign in with Amp client ID |
 | `AMP_OAUTH_CLIENT_SECRET` | `amp secrets set … --box … --deployment … --secret` | Sign in with Amp client secret |
+| `AMP_OAUTH_ISSUER` | `amp secrets set … --box … --deployment … --env` | Client's OIDC issuer (optional; defaults from client ID prefix when omitted) |
 | `APP_SESSION_SECRET` | `amp secrets set … --box … --deployment … --secret` | ≥32 random characters; encrypts cookies |
 | `DATABASE_PATH` | optional | Defaults to `$AMP_DEPLOYMENT_DATA_DIRECTORY/app.sqlite`, or `data/app.sqlite` locally |
 | `AMP_OAUTH_REDIRECT_URI` | local `.env` only | Defaults to `<AMP_DEPLOYMENT_URL>/auth/callback` |
-| `APP_ALLOWED_USER_IDS` | optional | Comma-separated Amp user IDs; empty allows all Amp users |
+| `APP_ALLOWED_USER_IDS` | optional | Comma-separated Amp user IDs; empty allows all users the client lets sign in |
 
 `PORT`, `AMP_DEPLOYMENT_URL`, `AMP_DEPLOYMENT_DATA_DIRECTORY`, and `NODE_ENV` are set by the Box.
 

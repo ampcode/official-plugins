@@ -2,6 +2,7 @@
 // checks the behaviour that must hold before this app is exposed on the internet.
 // Plain JavaScript so svelte-check does not need the build output to exist.
 import assert from 'node:assert/strict';
+import { generateKeyPairSync, sign as signData } from 'node:crypto';
 import { test } from 'node:test';
 import { Server } from '../.svelte-kit/output/server/index.js';
 import { manifest } from '../.svelte-kit/output/server/manifest.js';
@@ -11,24 +12,95 @@ const secret = 'local-test-session-secret-not-for-production';
 const origin = 'https://guestbook.example.test';
 const fetchRequests = [];
 
-globalThis.fetch = async (input, init) => {
-	const url = String(input instanceof Request ? input.url : input);
-	const headers = new Headers(init?.headers);
-	fetchRequests.push({ url, authorization: headers.get('authorization') });
-	return Response.json({});
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const publicJWK = {
+	...publicKey.export({ format: 'jwk' }),
+	kid: 'test-key-1',
+	use: 'sig',
+	alg: 'RS256'
 };
 
-const server = new Server(manifest);
-await server.init({
-	env: {
+function signIDToken(claims) {
+	const header = Buffer.from(
+		JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: publicJWK.kid })
+	).toString('base64url');
+	const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
+	const signature = signData(
+		'RSA-SHA256',
+		Buffer.from(`${header}.${payload}`, 'ascii'),
+		privateKey
+	).toString('base64url');
+	return `${header}.${payload}.${signature}`;
+}
+
+const providers = {
+	workos: {
+		clientID: 'client_workos_test',
+		clientSecret: 'test-workos-secret',
+		issuer: 'https://auth.ampcode.com',
+		authorizationURL: 'https://auth.ampcode.com/oauth2/authorize',
+		tokenURL: 'https://auth.ampcode.com/oauth2/token',
+		jwksURL: 'https://auth.ampcode.com/oauth2/jwks'
+	},
+	amp: {
+		clientID: 'amp_client_test',
+		clientSecret: 'amp_cs_test_secret',
+		issuer: 'https://ampcode.com/oauth',
+		authorizationURL: 'https://ampcode.com/oauth/authorize',
+		tokenURL: 'https://ampcode.com/oauth/token',
+		jwksURL: 'https://ampcode.com/oauth/jwks'
+	}
+};
+
+function envFor(provider, overrides = {}) {
+	return {
 		NODE_ENV: 'production',
 		DATABASE_PATH: ':memory:',
 		AMP_DEPLOYMENT_URL: `${origin}/`,
-		AMP_OAUTH_CLIENT_ID: 'client_test',
-		AMP_OAUTH_CLIENT_SECRET: 'test-client-secret',
-		APP_SESSION_SECRET: secret
+		AMP_OAUTH_CLIENT_ID: provider.clientID,
+		AMP_OAUTH_CLIENT_SECRET: provider.clientSecret,
+		AMP_OAUTH_ISSUER: provider.issuer,
+		APP_SESSION_SECRET: secret,
+		...overrides
+	};
+}
+
+let activeTokenResponse = null;
+
+globalThis.fetch = async (input, init) => {
+	const url = String(input instanceof Request ? input.url : input);
+	const headers = new Headers(init?.headers);
+	const body = init?.body ? String(init.body) : null;
+	fetchRequests.push({ url, authorization: headers.get('authorization'), body });
+	for (const provider of Object.values(providers)) {
+		if (url === `${provider.issuer}/.well-known/openid-configuration`) {
+			return Response.json({
+				issuer: provider.issuer,
+				authorization_endpoint: provider.authorizationURL,
+				token_endpoint: provider.tokenURL,
+				jwks_uri: provider.jwksURL
+			});
+		}
 	}
-});
+	if (url === 'https://bad-issuer.example.test/.well-known/openid-configuration') {
+		return Response.json({
+			issuer: 'https://other.example.test',
+			authorization_endpoint: 'https://bad-issuer.example.test/authorize',
+			token_endpoint: 'https://bad-issuer.example.test/token',
+			jwks_uri: 'https://bad-issuer.example.test/jwks'
+		});
+	}
+	if (url.endsWith('/jwks')) {
+		return Response.json({ keys: [publicJWK] });
+	}
+	if (url.endsWith('/token') && activeTokenResponse) {
+		return Response.json(activeTokenResponse);
+	}
+	return Response.json({}, { status: 404 });
+};
+
+const server = new Server(manifest);
+await server.init({ env: envFor(providers.workos) });
 
 function request(path, options = {}) {
 	// Browsers send `accept: text/html`; without it SvelteKit answers form posts with JSON.
@@ -51,7 +123,7 @@ function sessionCookie(id = 'user_owner', name = 'Test Owner') {
 	)}`;
 }
 
-test('anonymous requests reach only the public routes', async () => {
+test('anonymous requests reach only the public routes without OIDC discovery at startup', async () => {
 	const home = await request('/');
 	assert.equal(home.status, 303);
 	assert.equal(home.headers.get('location'), '/login?next=%2F');
@@ -59,27 +131,131 @@ test('anonymous requests reach only the public routes', async () => {
 	const login = await (await request('/login')).text();
 	assert.match(login, /Sign in with Amp/);
 	assert.equal((await request('/api/anything')).status, 401);
-	assert.equal(fetchRequests.length, 0, 'no Amp call without a session');
+	assert.equal(fetchRequests.length, 0, 'no Amp or OIDC discovery call before sign-in');
 });
 
-test('sign-in starts a PKCE authorization-code flow against Amp', async () => {
-	const response = await request('/auth/signin?returnTo=//evil.example');
-	assert.equal(response.status, 302);
-	const target = new URL(response.headers.get('location'));
-	assert.equal(target.origin + target.pathname, 'https://auth.ampcode.com/oauth2/authorize');
-	assert.equal(target.searchParams.get('client_id'), 'client_test');
-	assert.equal(target.searchParams.get('redirect_uri'), `${origin}/auth/callback`);
-	assert.equal(target.searchParams.get('resource'), 'https://ampcode.com/api/v2');
-	assert.equal(target.searchParams.get('scope'), 'openid profile email offline_access');
-	assert.equal(target.searchParams.get('code_challenge_method'), 'S256');
-	assert.equal(target.searchParams.has('client_secret'), false);
-	const cookie = response.headers.get('set-cookie');
-	assert.match(cookie, /HttpOnly/);
-	assert.match(cookie, /Secure/);
-	const transaction = unsealPayload(cookie.match(/app_oauth=([^;]+)/)[1], secret);
-	assert.equal(transaction.returnTo, '/', 'open redirect target is replaced');
-	assert.equal(transaction.state, target.searchParams.get('state'));
-	assert.equal(transaction.nonce, target.searchParams.get('nonce'));
+for (const [label, provider] of Object.entries(providers)) {
+	test(`sign-in and callback work end to end via OIDC discovery for ${label}-hosted clients`, async () => {
+		await server.init({ env: envFor(provider) });
+		const before = fetchRequests.length;
+
+		const response = await request('/auth/signin?returnTo=//evil.example');
+		assert.equal(response.status, 302);
+		const target = new URL(response.headers.get('location'));
+		assert.equal(target.origin + target.pathname, provider.authorizationURL);
+		assert.equal(target.searchParams.get('client_id'), provider.clientID);
+		assert.equal(target.searchParams.get('redirect_uri'), `${origin}/auth/callback`);
+		assert.equal(target.searchParams.get('resource'), 'https://ampcode.com/api/v2');
+		assert.equal(target.searchParams.get('scope'), 'openid profile email offline_access');
+		assert.equal(target.searchParams.get('code_challenge_method'), 'S256');
+		assert.equal(target.searchParams.has('client_secret'), false);
+		const setCookie = response.headers.get('set-cookie');
+		assert.match(setCookie, /HttpOnly/);
+		assert.match(setCookie, /Secure/);
+		const oauthCookie = setCookie.match(/app_oauth=([^;]+)/)[1];
+		const transaction = unsealPayload(oauthCookie, secret);
+		assert.equal(transaction.returnTo, '/', 'open redirect target is replaced');
+		assert.equal(transaction.state, target.searchParams.get('state'));
+		assert.equal(transaction.nonce, target.searchParams.get('nonce'));
+
+		const nowSeconds = Math.floor(Date.now() / 1000);
+		activeTokenResponse = {
+			access_token: `${label}-access-token`,
+			refresh_token: `${label}-refresh-token`,
+			token_type: 'Bearer',
+			expires_in: 3600,
+			id_token: signIDToken({
+				iss: provider.issuer,
+				aud: provider.clientID,
+				sub: `user_${label}`,
+				name: `${label} User`,
+				email: `${label}@example.test`,
+				nonce: transaction.nonce,
+				iat: nowSeconds,
+				exp: nowSeconds + 3600
+			})
+		};
+
+		const callback = await request(
+			`/auth/callback?state=${encodeURIComponent(transaction.state)}&code=test-code`,
+			{ headers: { cookie: `app_oauth=${oauthCookie}` } }
+		);
+		assert.equal(callback.status, 303);
+		assert.equal(callback.headers.get('location'), '/');
+		const sessionSetCookie = callback.headers.get('set-cookie');
+		const sessionValue = sessionSetCookie.match(/app_session=([^;]+)/)?.[1];
+		assert.ok(sessionValue, 'sets session cookie');
+
+		// Discovery ran once on /auth/signin and was reused from cache on /auth/callback.
+		const providerCalls = fetchRequests.slice(before);
+		assert.deepEqual(
+			providerCalls.map((call) => call.url),
+			[
+				`${provider.issuer}/.well-known/openid-configuration`,
+				provider.tokenURL,
+				provider.jwksURL
+			]
+		);
+
+		const home = await (
+			await request('/', { headers: { cookie: `app_session=${sessionValue}` } })
+		).text();
+		assert.match(home, new RegExp(`Signed in as ${label} User`));
+
+		// Reject an ID token whose issuer belongs to the other provider.
+		const wrongIssuer =
+			provider.issuer === providers.amp.issuer ? providers.workos.issuer : providers.amp.issuer;
+		activeTokenResponse = {
+			...activeTokenResponse,
+			id_token: signIDToken({
+				iss: wrongIssuer,
+				aud: provider.clientID,
+				sub: `user_${label}`,
+				nonce: transaction.nonce,
+				iat: nowSeconds,
+				exp: nowSeconds + 3600
+			})
+		};
+		const rejected = await request(
+			`/auth/callback?state=${encodeURIComponent(transaction.state)}&code=test-code`,
+			{ headers: { cookie: `app_oauth=${oauthCookie}` } }
+		);
+		assert.equal(rejected.status, 303);
+		assert.match(rejected.headers.get('location'), /auth_error=oauth_failed/);
+		activeTokenResponse = null;
+	});
+}
+
+test('omitting AMP_OAUTH_ISSUER infers the issuer from the client ID prefix', async () => {
+	for (const provider of Object.values(providers)) {
+		await server.init({ env: envFor(provider, { AMP_OAUTH_ISSUER: '' }) });
+		const response = await request('/auth/signin');
+		assert.equal(response.status, 302);
+		const target = new URL(response.headers.get('location'));
+		assert.equal(target.origin + target.pathname, provider.authorizationURL);
+	}
+	await server.init({ env: envFor(providers.workos) });
+});
+
+test('sign-in refuses malformed AMP_OAUTH_ISSUER and handles mismatched discovery issuer', async () => {
+	await server.init({
+		env: envFor(providers.amp, { AMP_OAUTH_ISSUER: 'https://ampcode.com/oauth/' })
+	});
+	assert.equal((await request('/auth/signin')).status, 503);
+
+	await server.init({
+		env: envFor(providers.amp, { AMP_OAUTH_ISSUER: 'http://ampcode.com/oauth' })
+	});
+	assert.equal((await request('/auth/signin')).status, 503);
+
+	await server.init({
+		env: envFor(providers.amp, { AMP_OAUTH_ISSUER: 'https://bad-issuer.example.test' })
+	});
+	const mismatched = await request('/auth/signin');
+	assert.equal(mismatched.status, 303);
+	assert.match(mismatched.headers.get('location'), /auth_error=oauth_failed/);
+
+	await server.init({ env: envFor(providers.workos) });
 });
 
 test('callback rejects a missing or mismatched state without calling Amp', async () => {

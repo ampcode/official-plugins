@@ -13,13 +13,17 @@ export const OAUTH_SCOPES =
 
 export interface OAuthConfig {
   issuer: string;
-  authorizationURL: string;
-  tokenURL: string;
-  jwksURL: string;
   resourceURL: string;
   clientID: string;
   clientSecret: string;
   redirectURI: string;
+}
+
+export interface OAuthMetadata {
+  issuer: string;
+  authorizationURL: string;
+  tokenURL: string;
+  jwksURL: string;
 }
 
 export interface OAuthTransaction {
@@ -64,6 +68,103 @@ interface RequestedTokens {
 }
 
 const TRANSACTION_TTL_MS = 10 * 60 * 1000;
+const DISCOVERY_TTL_MS = 60 * 60 * 1000;
+
+interface CachedDiscovery {
+  metadata: OAuthMetadata;
+  expiresAt: number;
+}
+
+const discoveryCache = new Map<string, CachedDiscovery>();
+const pendingDiscovery = new Map<string, Promise<OAuthMetadata>>();
+
+function isLoopbackHost(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+}
+
+function isValidEndpointURL(value: unknown, allowLoopbackHTTP: boolean): value is string {
+  if (typeof value !== "string" || !value) {
+    return false;
+  }
+  try {
+    const parsed = new URL(value);
+    if (parsed.search || parsed.hash || parsed.username || parsed.password) {
+      return false;
+    }
+    if (parsed.protocol === "https:") {
+      return true;
+    }
+    return allowLoopbackHTTP && parsed.protocol === "http:" && isLoopbackHost(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Lazily discovers and caches OAuth/OIDC endpoints from `${issuer}/.well-known/openid-configuration`.
+ * Runs on demand when an OAuth flow executes (never at startup and with no background polling).
+ */
+export async function discoverOAuthMetadata(
+  issuer: string,
+  fetchFn: typeof fetch = fetch,
+  now = Date.now(),
+): Promise<OAuthMetadata> {
+  const useCache = fetchFn === fetch;
+  if (useCache) {
+    const cached = discoveryCache.get(issuer);
+    if (cached && cached.expiresAt > now) {
+      return cached.metadata;
+    }
+    const inflight = pendingDiscovery.get(issuer);
+    if (inflight) {
+      return inflight;
+    }
+  }
+
+  const load = (async (): Promise<OAuthMetadata> => {
+    const issuerURL = new URL(issuer);
+    const allowLoopbackHTTP =
+      issuerURL.protocol === "http:" && isLoopbackHost(issuerURL.hostname);
+    const discoveryURL = `${issuer}/.well-known/openid-configuration`;
+    const response = await fetchFn(discoveryURL, {
+      headers: { Accept: "application/json" },
+    });
+    const payload = (await response.json().catch(() => null)) as Record<
+      string,
+      unknown
+    > | null;
+    if (
+      !response.ok ||
+      !isRecord(payload) ||
+      payload.issuer !== issuer ||
+      !isValidEndpointURL(payload.authorization_endpoint, allowLoopbackHTTP) ||
+      !isValidEndpointURL(payload.token_endpoint, allowLoopbackHTTP) ||
+      !isValidEndpointURL(payload.jwks_uri, allowLoopbackHTTP)
+    ) {
+      throw new Error(`Invalid OIDC discovery metadata from ${discoveryURL}`);
+    }
+    const metadata: OAuthMetadata = {
+      issuer: payload.issuer,
+      authorizationURL: payload.authorization_endpoint,
+      tokenURL: payload.token_endpoint,
+      jwksURL: payload.jwks_uri,
+    };
+    if (useCache) {
+      discoveryCache.set(issuer, { metadata, expiresAt: now + DISCOVERY_TTL_MS });
+    }
+    return metadata;
+  })();
+
+  if (!useCache) {
+    return load;
+  }
+  pendingDiscovery.set(issuer, load);
+  try {
+    return await load;
+  } finally {
+    pendingDiscovery.delete(issuer);
+  }
+}
 
 export function normalizeReturnTo(value: string | null, fallback: string): string {
   if (!value?.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
@@ -89,11 +190,14 @@ export function createOAuthTransaction(
   };
 }
 
-export function buildAuthorizationURL(
+export async function buildAuthorizationURL(
   config: OAuthConfig,
   transaction: OAuthTransaction,
-): string {
-  const url = new URL(config.authorizationURL);
+  fetchFn: typeof fetch = fetch,
+  now = Date.now(),
+): Promise<string> {
+  const metadata = await discoverOAuthMetadata(config.issuer, fetchFn, now);
+  const url = new URL(metadata.authorizationURL);
   url.search = new URLSearchParams({
     client_id: config.clientID,
     code_challenge: createHash("sha256")
@@ -118,8 +222,9 @@ export async function exchangeAuthorizationCode(
   fetchFn: typeof fetch = fetch,
   now = Date.now(),
 ): Promise<OAuthAuthorizationResult> {
+  const metadata = await discoverOAuthMetadata(config.issuer, fetchFn, now);
   const result = await requestTokens(
-    config,
+    metadata.tokenURL,
     new URLSearchParams({
       client_id: config.clientID,
       client_secret: config.clientSecret,
@@ -137,6 +242,7 @@ export async function exchangeAuthorizationCode(
   }
   const identity = await verifyIDToken(
     config,
+    metadata.jwksURL,
     result.idToken,
     expectedNonce,
     fetchFn,
@@ -151,8 +257,9 @@ export async function refreshAccessToken(
   fetchFn: typeof fetch = fetch,
   now = Date.now(),
 ): Promise<OAuthTokens> {
+  const metadata = await discoverOAuthMetadata(config.issuer, fetchFn, now);
   const result = await requestTokens(
-    config,
+    metadata.tokenURL,
     new URLSearchParams({
       client_id: config.clientID,
       client_secret: config.clientSecret,
@@ -167,12 +274,12 @@ export async function refreshAccessToken(
 }
 
 async function requestTokens(
-  config: OAuthConfig,
+  tokenURL: string,
   body: URLSearchParams,
   fetchFn: typeof fetch,
   now: number,
 ): Promise<RequestedTokens> {
-  const response = await fetchFn(config.tokenURL, {
+  const response = await fetchFn(tokenURL, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -213,6 +320,7 @@ async function requestTokens(
 
 async function verifyIDToken(
   config: OAuthConfig,
+  jwksURL: string,
   idToken: string,
   expectedNonce: string,
   fetchFn: typeof fetch,
@@ -234,7 +342,7 @@ async function verifyIDToken(
     throw new Error("Amp returned an invalid ID token header");
   }
 
-  const jwksResponse = await fetchFn(config.jwksURL, {
+  const jwksResponse = await fetchFn(jwksURL, {
     headers: { Accept: "application/json" },
   });
   const jwks = (await jwksResponse.json().catch(() => null)) as Record<

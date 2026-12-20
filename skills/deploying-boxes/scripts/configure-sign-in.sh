@@ -9,8 +9,9 @@
 #   Run it on the user's own machine. In an orb, Amp refuses `amp oauth-clients create` and
 #   `amp secrets set`; use manage_amp there, as reference/sign-in-with-amp.md describes.
 #
-# Sets deployment variables: AMP_OAUTH_CLIENT_ID (env), AMP_OAUTH_CLIENT_SECRET (secret),
-# APP_SESSION_SECRET (secret). Prints the client ID, the redirect URI, and the manage URL.
+# Sets deployment variables: AMP_OAUTH_CLIENT_ID and AMP_OAUTH_ISSUER (env),
+# AMP_OAUTH_CLIENT_SECRET (secret), and APP_SESSION_SECRET (secret). Prints the client ID,
+# issuer, redirect URI, and manage URL.
 set -euo pipefail
 umask 077
 
@@ -43,9 +44,14 @@ amp oauth-clients create \
 	--description "Sign in with Amp for ${deployment_url}" \
 	--redirect-uri "$redirect_uri" >"$scratch/client.txt"
 
-client_id="$(sed -n 's/^Client ID: //p' "$scratch/client.txt" | head -n1)"
-manage_url="$(sed -n 's/^Manage: //p' "$scratch/client.txt" | head -n1)"
-sed -n 's/^Client Secret: //p' "$scratch/client.txt" | head -n1 | tr -d '\n' >"$scratch/secret"
+field() {
+	sed -n "s/^$1: //p" "$scratch/client.txt" | head -n1
+}
+
+client_id="$(field 'Client ID')"
+issuer="$(field 'Issuer')"
+manage_url="$(field 'Manage')"
+field 'Client Secret' | tr -d '\n' >"$scratch/secret"
 if [[ -z "$client_id" || ! -s "$scratch/secret" ]] || grep -q '^none\|^not created' "$scratch/secret"; then
 	echo "amp oauth-clients create did not return a client ID and secret:" >&2
 	grep -v '^Client Secret:' "$scratch/client.txt" >&2
@@ -65,11 +71,29 @@ printf '%s' "$client_id" | store AMP_OAUTH_CLIENT_ID --env
 store AMP_OAUTH_CLIENT_SECRET --secret <"$scratch/secret"
 head -c 48 /dev/urandom | base64 | tr -d '\n' | store APP_SESSION_SECRET --secret
 
+if [[ -z "$issuer" ]]; then
+	# Older amp CLIs do not print `Issuer:`. For default production ampcode.com, infer it from the
+	# client ID prefix; for custom AMP_URL environments, ask the user to update and set it.
+	if [[ -z "${AMP_URL:-}" || "${AMP_URL%/}" == "https://ampcode.com" ]]; then
+		if [[ "$client_id" == amp_client_* ]]; then
+			issuer="https://ampcode.com/oauth"
+		else
+			issuer="https://auth.ampcode.com"
+		fi
+	else
+		echo "The OAuth client $client_id was created and its client ID and secrets were stored, but this amp CLI did not return its issuer." >&2
+		echo "Do not create another client. Run 'amp update', inspect it with 'amp oauth-clients get $client_id --workspace $workspace', and store AMP_OAUTH_ISSUER." >&2
+		exit 1
+	fi
+fi
+printf '%s' "$issuer" | store AMP_OAUTH_ISSUER --env
+
 cat <<EOF
 Configured Sign in with Amp for deployment $deployment on $box
 Client ID:    $client_id
+Issuer:       $issuer
 Redirect URI: $redirect_uri
 Manage:       $manage_url
-Stored deployment variables: AMP_OAUTH_CLIENT_ID (env), AMP_OAUTH_CLIENT_SECRET (secret), APP_SESSION_SECRET (secret)
+Stored deployment variables: AMP_OAUTH_CLIENT_ID, AMP_OAUTH_ISSUER (env), AMP_OAUTH_CLIENT_SECRET (secret), APP_SESSION_SECRET (secret)
 Redeploy to apply them: amp boxes deploy
 EOF
