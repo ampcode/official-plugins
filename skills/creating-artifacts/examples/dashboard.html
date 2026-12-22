@@ -5,64 +5,81 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Station traffic</title>
 		<style>
-			body {
-				max-width: 42rem;
-				margin: 6vh auto;
-				padding: 0 5%;
-				color: #192b35;
-				font:
-					1rem/1.5 system-ui,
-					sans-serif;
-				font-variant-numeric: tabular-nums;
+			:root {
+				color-scheme: light dark;
+				--bg: light-dark(#ffffff, #161616);
+				--soft: light-dark(#f4f4f3, #222222); /* selected row, code, input */
+				--text: light-dark(#1c1c1b, #ededec);
+				--muted: light-dark(#62625f, #a5a5a1);
+				--line: light-dark(#dededb, #383836);
+				--accent: light-dark(#1f5fbf, #8ab4f8); /* links, selection, the one thing to notice */
+				--on-accent: light-dark(#ffffff, #10203a);
+				--alert: light-dark(#b3261e, #f2a29b); /* failures and overdue only */
+				--context: light-dark(#a9a9a5, #6a6a66); /* chart marks that are not the point; never text */
 			}
-			h1 {
-				font-size: 1.7rem;
-				margin-bottom: 0.4rem;
-			}
+			* { box-sizing: border-box; }
+			body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, sans-serif; }
+			main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+			h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 0.5rem; text-wrap: balance; }
+			h2 { font-size: 1.05rem; line-height: 1.35; margin: 0 0 0.25rem; }
+			h1, h2, b, strong { font-weight: 600; }
+			p { margin: 0 0 0.75rem; max-width: 65ch; }
+			small, .muted { font-size: 0.8125rem; color: var(--muted); }
+			a, summary { color: var(--accent); }
+			button, input, select, textarea { font: inherit; color: inherit; }
+			button { min-height: 2.5rem; padding: 0.4rem 0.9rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--bg); cursor: pointer; }
+			button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+			:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 			nav {
 				display: flex;
 				gap: 1.5rem;
-				border-bottom: 1px solid #ccd4dd;
-				margin: 2rem 0;
+				border-bottom: 1px solid var(--line);
+				margin: 1.5rem 0;
 			}
-			a {
-				padding: 0.65rem 0;
-				color: #41607b;
+			nav a {
+				padding: 0.6rem 0;
+				color: var(--muted);
 				text-decoration: none;
 			}
-			a[aria-current] {
-				color: #004faf;
-				border-bottom: 3px solid;
+			nav a[aria-current] {
+				color: var(--text);
+				box-shadow: 0 2px var(--accent);
 			}
 			select {
-				font: inherit;
-				padding: 0.4rem;
 				margin-left: 0.5rem;
-			}
-			h2 {
-				font-size: 1.25rem;
+				padding: 0.4rem;
+				border: 1px solid var(--line);
+				border-radius: 0.5rem;
+				background: var(--bg);
 			}
 			ol {
 				list-style: none;
+				margin: 0;
 				padding: 0;
 			}
 			li {
 				display: grid;
-				grid-template-columns: 6rem 1fr 3rem;
-				gap: 0.5rem;
+				grid-template-columns: 5rem 1fr 3rem;
+				gap: 0.75rem;
 				align-items: center;
-				margin: 1.25rem 0;
-				text-align: right;
+				margin: 0.9rem 0;
 			}
-			li span {
-				text-align: left;
-			}
-			i {
-				height: 1.2rem;
-				background: #99adbf;
+			li i {
+				height: 1.1rem;
+				background: var(--context);
 			}
 			li:first-child i {
-				background: #005cc5;
+				background: var(--accent);
+			}
+			li,
+			td {
+				font-variant-numeric: tabular-nums;
+			}
+			li b,
+			th:not(:first-child),
+			td:not(:first-child) {
+				text-align: right;
+				font-weight: 400;
 			}
 			table {
 				width: 100%;
@@ -70,32 +87,29 @@
 			}
 			th,
 			td {
-				text-align: right;
 				padding: 0.6rem 0;
-				border-bottom: 1px solid #ccd4dd;
-			}
-			th:first-child,
-			td:first-child {
+				border-bottom: 1px solid var(--line);
 				text-align: left;
 			}
+			th {
+				color: var(--muted);
+				font-weight: 400;
+			}
 			footer {
-				color: #465b6c;
-				font-size: 0.875rem;
-				margin-top: 3rem;
+				margin-top: 2rem;
 			}
 		</style>
 	</head>
 	<body>
-		<h1>Station traffic</h1>
-		<label
-			>Monday<select id="period">
-				<option value="am">7 to 9 am</option>
-				<option value="pm">5 to 7 pm</option>
-			</select></label
-		>
-		<nav><a href="#ranking">Ranking</a><a href="#details">Counts and shares</a></nav>
 		<main>
-			<h2 aria-live="polite"></h2>
+			<h1 aria-live="polite"></h1>
+			<label
+				>Station entries, Monday<select id="period">
+					<option value="am">7 to 9 am</option>
+					<option value="pm">5 to 7 pm</option>
+				</select></label
+			>
+			<nav><a href="#ranking">Ranking</a><a href="#details">Counts and shares</a></nav>
 			<section id="ranking"><ol aria-label="Entries by station"></ol></section>
 			<section id="details" hidden>
 				<table>
@@ -109,8 +123,10 @@
 					<tbody></tbody>
 				</table>
 			</section>
+			<footer class="muted">
+				Example data from Monday gate counts. Each entry counts once, including return trips.
+			</footer>
 		</main>
-		<footer>Example data from Monday gate counts. Each entry counts once, including return trips.</footer>
 		<script>
 			const stations = [
 				{ name: 'Central', am: 600, pm: 300 },
@@ -123,7 +139,7 @@
 					.map((s) => ({ name: s.name, count: s[period.value] }))
 					.sort((a, b) => b.count - a.count)
 				const total = rows.reduce((sum, row) => sum + row.count, 0)
-				document.querySelector('h2').textContent =
+				document.querySelector('h1').textContent =
 					`${rows[0].name} leads with ${rows[0].count} of ${total.toLocaleString('en-US')} entries`
 				const list = document.querySelector('ol')
 				const table = document.querySelector('tbody')
@@ -135,11 +151,13 @@
 					label.textContent = name
 					const bar = document.createElement('i')
 					bar.style.width = `${(100 * count) / rows[0].count}%`
-					item.append(label, bar, String(count))
+					const value = document.createElement('b')
+					value.textContent = count
+					item.append(label, bar, value)
 					list.append(item)
 					const row = table.insertRow()
-					for (const value of [name, count, `${Math.round((100 * count) / total)}%`])
-						row.insertCell().textContent = value
+					for (const cell of [name, count, `${Math.round((100 * count) / total)}%`])
+						row.insertCell().textContent = cell
 				}
 			}
 			function navigate() {

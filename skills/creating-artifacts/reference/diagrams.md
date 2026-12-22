@@ -40,11 +40,14 @@ A diagram shows how parts relate: what calls what, what happens in which order, 
 
 ## Nodes and edges
 
-- Nodes: 12px name in `--foreground`, an optional 11px muted subtitle (the type or one fact), in a `var(--background)` box with a `var(--border)` ring and 6px corners. Size nodes from their labels and keep one size per row.
+- Nodes: 12px name in `--foreground`, an 11px muted subtitle saying what it is or does when the name does not ("Redis" needs "session store"), in a `var(--background)` box with a `var(--border)` ring and 6px corners. Size nodes from their labels and keep one size per row.
 - Align nodes to a grid, with equal gaps along the main flow. The main flow runs left to right on desktop and top to bottom on phones.
+- Untangle before styling. Order the nodes so that no line crosses the highlighted path or runs through a box, and keep that path as straight as possible. Crossings slow readers more than any other layout fault; bend a line to avoid one.
+- Use an arrow only for order, flow or cause. Show membership by nesting. Each line goes one way; draw two for two different flows.
 - Edges: 1px `--muted-foreground` (1.5–2px for the highlighted path), orthogonal or straight, never curved spaghetti. One small arrowhead at the target, drawn with a `<marker>` that uses `markerUnits="userSpaceOnUse"` so it does not scale with the stroke.
 - Label every edge with what it carries or does ("writes", "invalidates", "polls every 30s") and every branch with its condition ("healthy", "error rate above 1%"), in 11px muted text with a halo: `paint-order: stroke; stroke: var(--background); stroke-width: 3px`. An unlabeled edge only says the parts are related somehow.
-- Put the meaning on the mark itself. Add a legend only when the same encoding, such as dashed or colored edges, repeats across the diagram.
+- Give each color, dash and shape one meaning per diagram, and label it where it appears. Add a legend for any that is not labeled there.
+- Draw only what you found in the code or were told. When a part is inferred, write "assumed" on it.
 - Group by boundary with a hairline outline and a muted 11px label at its top left, not with tinted backgrounds.
 - When the question is what runs inside what (a machine, a process, a sandbox), nest the boxes, at most two levels deep, and draw connections that cross a boundary through its edge so the crossing is visible.
 - Use icons only where they identify a real thing (a database, a provider logo), never as decoration on every node.

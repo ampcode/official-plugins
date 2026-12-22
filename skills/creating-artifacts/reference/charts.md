@@ -12,6 +12,20 @@ A chart is a claim drawn from data. Decide each layer in this order, and let eac
 
 Most failed charts plot the raw data in a default form and then write a title the chart does not show. Work down the list instead.
 
+Steps 2 to 7 are the grammar of graphics (Wilkinson, Wickham): a chart is a set of choices, not a type. Before drawing, write them in one line each. An example for "Mobile checkout fails three times as often as desktop":
+
+```text
+rows     one checkout attempt; device is a category, failed is yes or no
+compute  failed ÷ attempts, per device
+mark     bar
+mapping  rate → x, device → y, mobile → accent
+scale    x linear from 0; y sorted by rate
+panels   none
+labels   the rate at each bar end; "3.1×" computed from the two rates
+```
+
+The line that is hard to write is the one that is wrong. If "rows" is unclear, the aggregation will be wrong; if "mapping" uses color for the compared number, move it to a position or length.
+
 ## Transform the data to the claim
 
 Plot the quantity the title states, not the inputs it was computed from:
@@ -22,15 +36,17 @@ Plot the quantity the title states, not the inputs it was computed from:
 - Comparing groups of different sizes: plot a rate per unit (per user, per 1,000 requests), and say the denominator in the subtitle.
 - Growth over uneven periods: state a compounded rate per period, not a total over periods of different lengths.
 - A partial period (this week so far): draw its point or bar hollow or dashed and label it "so far", or leave it out. Never let a partial period read as a drop.
+- The gap between two lines: plot the gap. Readers misjudge the distance between two sloping lines.
 - Before and after a change: plot the difference, or both series indexed to the change, not two absolute series on different scales.
 
 ## Pick the form by the question
 
-- Change over time: a line chart. With one or two points per series, use a sentence or a slope chart instead.
+- Change over time: a line chart, only over an ordered scale and broken where data is missing. With one or two points per series, use a sentence or a slope chart instead.
 - Comparing or ranking categories: horizontal bars, sorted by value. See `examples/highlighted-bars.html`.
 - Shares of a whole with at most four parts: one stacked bar. With more parts, ranked bars with shares.
 - A distribution: dots (a strip plot) when there are fewer than about 30 values, so every value shows; a histogram or a cumulative share when there are more. Do not draw percentile lines or box plots for a handful of values.
-- Two measures per item: a scatter plot with the items the claim names labeled directly.
+- Two measures per item: a scatter plot with the items the claim names labeled directly. When points hide each other, make them see-through; with thousands, count them in a grid.
+- More lines than the reader can follow: one small panel per line, all on the same scale, each with its line highlighted and the others gray.
 - How a number is derived (a cost, a capacity, a conversion): a calculation ledger. See `examples/calculation.html` and "Show how a number is computed" below.
 - One or two numbers: a sentence, not a chart. A few exact values: a table.
 - Two measures over time on different units: index both, or draw two small charts one above the other with a shared x axis. Never use two y axes on one chart.
@@ -40,13 +56,14 @@ Plot the quantity the title states, not the inputs it was computed from:
 
 Readers judge position most accurately, then length, then angle and area, then color. Put the quantity the claim compares on position or length:
 
-- Values the reader compares go on a common baseline (bars from zero, dots on one axis), not in separate stacks or panels with different scales.
+- Values the reader compares go on a common baseline, not in separate stacks or panels with different scales.
 - Use color to pick out the one thing the title names, not to carry a value. When color must carry a value (a heatmap), add the number as text.
-- In stacked bars, only the bottom part has a common baseline. Put the part the claim is about at the bottom, or use side-by-side bars.
+- In stacked bars, only the bottom part has a common baseline. Put the part the claim is about there.
+- Say what an error bar or band shows, such as "95% interval", next to it.
 
 ## Scales
 
-- Bars always start at zero. Lines may start elsewhere when the range matters more than the level; say so with labeled gridlines.
+- Bars start at zero, and their length is the value with no minimum width. On a log scale use dots, or bars from 1 when the values are ratios. Lines may start elsewhere when the range matters more than the level; say so with labeled gridlines.
 - Use a log scale when values span more than about two orders of magnitude or the claim is about ratios. Label it with human ticks (1, 10, 100, 1k, or 1 day, 1 week, 1 month), never exponents, and say "log scale" in the subtitle.
 - Small multiples share one scale, and label axes only on the outer edges. If the panels need different scales to be readable, the claim is probably about shape; index them instead.
 - Leave headroom so the top value does not touch the edge, and round the top tick to a value that reads naturally.
@@ -55,7 +72,7 @@ Readers judge position most accurately, then length, then angle and area, then c
 ## Labels, keys, and legends
 
 - Name each line at its right end in its own color. `ui.line` does this; hand-drawn charts must too.
-- With more than three series, put a one-line key above the plot in colored text, not swatches. Where a series has an answer the reader wants (its final value, its multiple), the key line states it: "Deep 3.1×".
+- With more than three series, put a one-line key above the plot in colored text, not swatches, in the same order as the lines. Where a series has an answer the reader wants (its final value, its multiple), the key line states it: "Deep 3.1×".
 - Group a long tail into one muted row ("Seven others") last, and list its members in its hover detail or in the caption. Name the count, not "Other".
 - Use a swatch legend (`.ui-legend`) only on dashboards, where many parts share a color system and a leaderboard or hover panel names them.
 - Label values at the end of bars and drop the value axis. Put labels outside short bars instead of truncating them.
@@ -65,7 +82,7 @@ Readers judge position most accurately, then length, then angle and area, then c
 
 - Label every value the title quotes, at the mark it comes from. If the title says "54% by 2 weeks", the chart has a point labeled 54% at 2 weeks.
 - Name the cause of a change where it happens: a band or marker labeled "Retry fix shipped", not an unexplained jump.
-- Use at most three annotations. More turns the chart into a document; move the rest to the caption.
+- Keep an annotation only when it supports the title. Put a number at its point, a trend in the title, and a unit by the axis.
 - Show a reference (target, average, last period) as a 1px dashed `--chart-context` rule with a short label.
 - Show events as a band of `var(--foreground)` at 4% opacity with an 11px label at its top.
 
@@ -91,7 +108,7 @@ Modeled on Datawrapper and The Economist. `ui.line` and `ui.bars` already follow
 - Bars: about 30% gap between bars, square ends, and a value label at the end of each bar.
 - Text over marks gets a halo: `paint-order: stroke; stroke: var(--background); stroke-width: 3px`. Draw text after lines so the halo works.
 - Hover: a 1px `var(--border)` crosshair at the nearest point, rings on the hovered points, and a small tooltip in `var(--background)` with the floating-element shadow, 12px tabular text, the measure named. Flip it at the frame's edges. The chart must read fully without hover.
-- Never: chart frames, both axis lines, vertical gridlines, tick marks, rotated labels, dots on every point, smoothed curves, gradient or opaque area fills, rounded or pill-shaped bars, 3D, rainbow series.
+- Never: chart frames, dots on every point, gradient fills, rounded bars, 3D, rainbow series.
 
 ## Drawing a chart by hand
 
@@ -151,7 +168,7 @@ When the reader must choose between options scored on several criteria, see `exa
 
 ## Dashboards
 
-When the view is a dashboard (many parts tracked over time, a ranking, a few headline facts), follow the Amp team's dashboard language from its model usage and mode usage pages instead of the single-takeaway chart style:
+When an inline visual is a dashboard (many parts tracked over time, a ranking, a few headline facts), follow the Amp team's dashboard language from its model usage and mode usage pages instead of the single-takeaway chart style. For a `pages` dashboard, follow `reference/dashboards.md` instead:
 
 - Show composition over time with `ui.stack` in the `--series` palette. Put the largest part at the bottom and gather the long tail into one "Other" series in `--chart-context`.
 - Rank the parts with `ui.leaderboard`, in the same order as the stack's series so each part keeps its color, with provider logos where they exist and the change in points.

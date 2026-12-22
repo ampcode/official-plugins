@@ -5,37 +5,82 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>East gate trial</title>
 		<style>
+			:root {
+				color-scheme: light dark;
+				--bg: light-dark(#ffffff, #161616);
+				--soft: light-dark(#f4f4f3, #222222); /* selected row, code, input */
+				--text: light-dark(#1c1c1b, #ededec);
+				--muted: light-dark(#62625f, #a5a5a1);
+				--line: light-dark(#dededb, #383836);
+				--accent: light-dark(#a8480f, #f0a36b); /* the station's orange: what this talk is about */
+				--on-accent: light-dark(#ffffff, #10203a);
+				--alert: light-dark(#b3261e, #f2a29b); /* failures and overdue only */
+				--context: light-dark(#a9a9a5, #6a6a66); /* chart marks that are not the point; never text */
+			}
 			body {
 				margin: 0;
-				background: #faf8ef;
-				color: #172e2a;
+				background: var(--bg);
+				color: var(--text);
 				font:
-					1rem system-ui,
+					1rem/1.45 system-ui,
 					sans-serif;
 			}
 			main {
 				min-height: calc(100dvh - 5rem);
 				display: grid;
-				align-items: center;
+				align-items: start;
 			}
 			section {
-				padding: 5vw 9vw;
-				font-size: clamp(1.2rem, 3vw, 2.5rem);
+				padding: 12vh 9vw 2vh; /* headlines start at the same height on every slide */
+				font-size: clamp(1.1rem, min(2.8vw, 3.9vh), 3.5rem);
 			}
 			h1 {
 				margin: 0;
-				font:
-					500 2em/1.05 Georgia,
-					serif;
-				max-width: 20ch;
+				font-size: 1.75em;
+				font-weight: 600;
+				line-height: 1.1;
+				letter-spacing: -0.02em;
+				max-width: 28ch;
 				text-wrap: balance;
 			}
 			p {
 				max-width: 45ch;
 			}
 			small {
-				color: #49625b;
-				font-size: 0.65em;
+				color: var(--muted);
+				font-size: max(0.55em, 0.875rem);
+			}
+			section > div {
+				margin: 1.5em 0;
+			}
+			.bars {
+				display: grid;
+				grid-template-columns: max-content 1fr;
+				gap: 0.5em 0.8em;
+				align-items: center;
+			}
+			.bars b {
+				padding: 0.35em 0.5em;
+				background: var(--soft);
+			}
+			.bars b.gate {
+				background: var(--accent);
+				color: var(--bg);
+			}
+			.boxes {
+				display: grid;
+				grid-auto-flow: column;
+				grid-auto-columns: 1fr;
+				gap: 0.4em;
+			}
+			.boxes span {
+				padding: 0.8em 0.2em;
+				border: 2px solid var(--accent);
+				text-align: center;
+			}
+			.boxes .now {
+				background: var(--accent);
+				color: var(--bg);
 			}
 			nav {
 				display: flex;
@@ -47,15 +92,14 @@
 			button {
 				font: inherit;
 				padding: 0.7rem 1rem;
-				background: #165748;
-				color: white;
-				border: none;
+				background: none;
+				color: inherit;
+				border: 1px solid var(--line);
 				border-radius: 0.3rem;
 				cursor: pointer;
 			}
 			button:disabled {
-				background: #dedfd8;
-				color: #555;
+				color: var(--muted);
 				cursor: default;
 			}
 			@page {
@@ -63,8 +107,8 @@
 				margin: 0;
 			}
 			@media print {
-				body {
-					background: white;
+				:root {
+					color-scheme: light;
 				}
 				main {
 					display: block;
@@ -72,6 +116,10 @@
 				}
 				nav {
 					display: none;
+				}
+				.bars b,
+				.boxes span {
+					print-color-adjust: exact;
 				}
 				section,
 				section[hidden] {
@@ -91,23 +139,25 @@
 			<section id="trial">
 				<h1>Open the east gate for the morning rush</h1>
 				<p>Try a second entrance at Central Station before buying more turnstiles.</p>
-				<small>Station operations proposal · Example data</small>
+				<div class="boxes">
+					<span>Main gate: open</span><span class="now">East gate: open 7 to 9 am</span>
+				</div>
+				<small>Station operations proposal. Example data.</small>
 			</section>
 			<section id="traffic" hidden>
 				<h1>Half the morning traffic passes through Central</h1>
-				<p>
-					Central saw 600 of the network’s 1,200 entries between 7 and 9 am. The east gate stayed
-					closed.
-				</p>
-				<small>Monday gate counts · Example data</small>
+				<div class="bars">
+					<span>Central</span><b class="gate" style="width: 100%">600</b> <span>Harbor</span
+					><b style="width: 60%">360</b> <span>Market</span><b style="width: 40%">240</b>
+				</div>
+				<small>Entries on Monday, 7 to 9 am, with the east gate closed. Example data.</small>
 			</section>
 			<section id="decision" hidden>
-				<h1>Test it for one week</h1>
-				<p>
-					Staff the east gate from 7 to 9 am. Compare the longest wait at both entrances with last
-					week’s wait at the main gate.
-				</p>
-				<small>Keep the change only if the longest wait falls.</small>
+				<h1>Try it for one week, then decide</h1>
+				<div class="boxes">
+					<span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span class="now">Decide</span>
+				</div>
+				<p>Open the gate from 7 to 9 am. Keep it only if the longest wait falls.</p>
 			</section>
 		</main>
 		<nav aria-label="Slides">
@@ -132,7 +182,9 @@
 				window.scrollTo(0, 0)
 			}
 			function go(index) {
-				if (slides[index]) location.hash = slides[index].id
+				if (!slides[index]) return
+				location.hash = slides[index].id
+				render()
 			}
 			previous.onclick = () => go(current - 1)
 			next.onclick = () => go(current + 1)
@@ -147,6 +199,8 @@
 				const targets = {
 					ArrowLeft: current - 1,
 					ArrowRight: current + 1,
+					PageUp: current - 1,
+					PageDown: current + 1,
 					Home: 0,
 					End: slides.length - 1,
 				}
