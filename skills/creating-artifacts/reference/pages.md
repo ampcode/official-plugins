@@ -65,10 +65,10 @@ Use ordinary buttons where the reader makes a decision. Start them `hidden` so t
 <amp-composer placeholder="Ask about retries…"></amp-composer>
 ```
 
-- Send buttons, reply forms and `window.amp?.send(text)` send immediately. Make the button clear about what it sends. Use `window.amp?.draft(text)` to fill an empty Amp editor when the reader should edit first. Messages and drafts hold up to 4000 characters.
+- Send buttons, reply forms and `window.amp?.send(text)` put the text in Amp's editor under the page, and the reader sends it from there. The editor takes text only while it is empty, so a second click before the reader sends does nothing. When the reader makes several choices, record them on the page and put them all in one message with one button at the end. Messages hold up to 4000 characters.
 - Call `window.amp?.ship()` to review the project's Ship prompt or `window.amp?.openChanges(path)` for a changed file. Trigger actions only from a user click. Show what the reader chose, not that it was sent; Amp reports delivery itself.
 - Amp controls `hidden` on elements with `data-amp-action`, and resets it whenever the page changes. To hide such a button after a click, hide its container.
-- `data-amp-action="draft"` uses `data-amp-message`. For a custom form, use `<form hidden data-amp-action="reply"><textarea name="message"></textarea><button>Send</button></form>`. The page can read this form. Prefer `amp-composer` for private replies.
+- For a custom form, use `<form hidden data-amp-action="reply"><textarea name="message"></textarea><button>Send</button></form>`. The page can read this form. Prefer `amp-composer` for private replies.
 - Amp renders the composer and live changes below the HTML, outside its reach. Use `<amp-changes summary></amp-changes>` for the current comparison or `<amp-changes file="src/retry.ts"></amp-changes>` for one file. Use one per page. To open a specific hunk, add `data-amp-excerpt="retry"` to the Changes button and put the unified diff in `<pre id="retry">`.
 
 ## Render a published diff

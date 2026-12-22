@@ -60,6 +60,25 @@
 			[hidden] {
 				display: none !important;
 			}
+			#answers {
+				position: sticky;
+				bottom: 0;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 1rem;
+				margin-top: 1rem;
+				padding: 0.75rem 0 1.75rem;
+				border-top: 1px solid var(--line);
+				background: var(--bg);
+			}
+			#answers p {
+				margin: 0;
+			}
+			/* Outside Amp nothing can be sent, so the page is only for reading. */
+			main:has(#send[hidden]) :is(.options, #rest) {
+				display: none;
+			}
 			.change {
 				border-color: transparent;
 				color: var(--accent);
@@ -85,19 +104,10 @@
 						<p>600 of 1,200 morning entries went through Central while the east gate was closed.</p>
 					</details>
 					<div class="options">
-						<button
-							hidden
-							class="primary"
-							data-amp-action="send"
-							data-amp-message="East gate staffing: staff it 7 to 9 am for one week, $480."
-						>
+						<button class="primary" data-message="East gate staffing: staff it 7 to 9 am for one week, $480.">
 							Staff it for a week
 						</button>
-						<button
-							hidden
-							data-amp-action="send"
-							data-amp-message="East gate staffing: keep the gate closed."
-						>
+						<button data-message="East gate staffing: keep the gate closed.">
 							Keep it closed
 						</button>
 					</div>
@@ -106,15 +116,10 @@
 					<h2>Move the entrance sign?</h2>
 					<p>I'd move it to the east side for the week. It takes ten minutes and can go back.</p>
 					<div class="options">
-						<button
-							hidden
-							class="primary"
-							data-amp-action="send"
-							data-amp-message="Entrance sign: move it to the east side for the week."
-						>
+						<button class="primary" data-message="Entrance sign: move it to the east side for the week.">
 							Move it for the week
 						</button>
-						<button hidden data-amp-action="send" data-amp-message="Entrance sign: leave it where it is.">
+						<button data-message="Entrance sign: leave it where it is.">
 							Leave it
 						</button>
 					</div>
@@ -130,15 +135,10 @@
 						</p>
 					</details>
 					<div class="options">
-						<button
-							hidden
-							class="primary"
-							data-amp-action="send"
-							data-amp-message="Rider email: send it as drafted on Wednesday."
-						>
+						<button class="primary" data-message="Rider email: send it as drafted on Wednesday.">
 							Send on Wednesday
 						</button>
-						<button hidden data-amp-action="send" data-amp-message="Rider email: do not send it.">
+						<button data-message="Rider email: do not send it.">
 							Don't send
 						</button>
 					</div>
@@ -147,18 +147,10 @@
 					<h2>Remove the old turnstile?</h2>
 					<p>No recommendation until the week is over. Once it is removed, it can't be refitted.</p>
 					<div class="options">
-						<button
-							hidden
-							data-amp-action="send"
-							data-amp-message="Old turnstile: remove it now. I know this can't be undone."
-						>
+						<button data-message="Old turnstile: remove it now. I know this can't be undone.">
 							Remove for good
 						</button>
-						<button
-							hidden
-							data-amp-action="send"
-							data-amp-message="Old turnstile: ask me again after the trial week."
-						>
+						<button data-message="Old turnstile: ask me again after the trial week.">
 							Ask me after the trial
 						</button>
 					</div>
@@ -167,25 +159,27 @@
 			<footer>
 				<div id="rest">
 					<p id="covers"></p>
-					<button hidden data-amp-action="send" id="all"></button>
+					<button id="all"></button>
 				</div>
 				<details>
 					<summary>2 settled this week</summary>
 					<p>The gate sensor is repaired. The opening sign is printed.</p>
 				</details>
 			</footer>
+			<div id="answers" hidden>
+				<p id="count" aria-live="polite"></p>
+				<button hidden class="primary" data-amp-action="send" id="send">Review and send</button>
+			</div>
 		</main>
 		<script>
 			const items = [...document.querySelectorAll('li')]
-			const rest = document.querySelector('#rest')
-			const all = document.querySelector('#all')
+			const find = (id) => document.getElementById(id)
 			const recommended = (item) => item.querySelector('.primary')
-			const open = (item) => !item.querySelector('.options').hidden
 			// Anything that can't be undone is marked data-alone and needs its own answer.
-			const together = (item) => open(item) && recommended(item) && !('alone' in item.dataset)
+			const together = (item) =>
+				!item.dataset.answer && recommended(item) && !('alone' in item.dataset)
 			const label = (button) => button.textContent.trim()
 
-			// Amp owns `hidden` on its buttons, so the page hides the row around them.
 			function choose(item, button) {
 				const options = item.querySelector('.options')
 				const choice = document.createElement('div')
@@ -198,13 +192,12 @@
 				change.onclick = () => {
 					choice.remove()
 					options.hidden = false
-					for (const { dataset } of options.children)
-						if (!dataset.ampMessage.startsWith('Changed: '))
-							dataset.ampMessage = `Changed: ${dataset.ampMessage}`
+					delete item.dataset.answer
 					options.querySelector('button').focus()
 					update()
 				}
 				choice.append(text, change)
+				item.dataset.answer = button.dataset.message
 				options.hidden = true
 				options.after(choice)
 				change.focus()
@@ -212,25 +205,31 @@
 
 			function update() {
 				const left = items.filter(together)
-				rest.hidden = left.length < 2
+				find('rest').hidden = left.length < 2
 				const labels = left.map((item) => label(recommended(item)))
-				document.querySelector('#covers').textContent = `I recommend: ${labels.join('; ')}. The rider email needs its own answer.`
-				all.textContent = `Accept these ${left.length}`
-				all.dataset.ampMessage = left.map((item) => recommended(item).dataset.ampMessage).join('\n')
+				find('covers').textContent = `I recommend: ${labels.join('; ')}. The rider email needs its own answer.`
+				find('all').textContent = `Choose these ${left.length}`
+
+				// One message holds every answer: Amp's editor takes text only while it is empty.
+				const answers = items.map((item) => item.dataset.answer).filter(Boolean)
+				find('answers').hidden = answers.length === 0
+				find('count').textContent = `${answers.length} of ${items.length} answered`
+				find('send').dataset.ampMessage = [
+					'My answers. They replace any I sent before.',
+					...answers.map((answer) => `- ${answer}`),
+				].join('\n')
 			}
 
-			// Amp reads the message after this handler, so change the page once the click is over.
-			document.addEventListener('click', (event) => {
-				const button = event.target.closest('button[data-amp-action="send"]')
-				if (!button) return
-				setTimeout(() => {
-					if (button === all) {
-						for (const item of items)
-							if (together(item)) choose(item, recommended(item))
-					} else choose(button.closest('li'), button)
-					update()
-				})
-			})
+			for (const item of items)
+				for (const button of item.querySelectorAll('.options button'))
+					button.onclick = () => {
+						choose(item, button)
+						update()
+					}
+			find('all').onclick = () => {
+				for (const item of items.filter(together)) choose(item, recommended(item))
+				update()
+			}
 			update()
 		</script>
 	</body>
