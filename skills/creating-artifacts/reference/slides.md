@@ -8,19 +8,25 @@ Decide first whether the deck will be presented or read alone. A presented slide
 - To people who are waiting for your request, such as a board or your manager, open with the request. To people who are not, such as a prospect, open with what changed in their world and what it costs to ignore, then the better outcome, how you get them there, and the proof.
 - Give each slide one point that a stranger gets in about three seconds. Take things off until they do, and split crowded slides instead of shrinking the text.
 - End on a slide that can stay up during questions: what you are asking for, or what was shown.
+- When someone will present it, put what they should say in an `<aside>` in each slide.
 
-## Make it look like a talk
+## Compose the frame
 
-- People read a slide from across a room. Size the headline at 4 to 6% of the slide's width, body text at 2% or more, and sources at 1.3% or more, and cap each by height so the controls stay on screen.
-- Show the evidence as a figure the headline describes, drawn large: a bar pair, one dot per person, a worked sum, a timeline. Crop or redraw a screenshot to the one part that matters, because a whole screen is unreadable from a seat. Label the marks directly. The same accent marks the same thing on every slide.
-- Give the opening and closing slides something to look at too. The opening has the largest type of the deck; the closing shows what the decision changes, such as dates, money or before and after.
-- Take the accent from the subject or the organization. Keep headlines at the same height and size on evidence slides, so only the figure changes as you advance.
+Every slide is a 1280 by 720 px frame. Lay each one out in that frame in px, as a poster, not as a web page.
+
+- Fill the frame. The figure takes all the space between the headline and the source line, so bars, diagrams, photos and big numbers grow to fit it. A slide whose lower half is empty needs a larger figure.
+- Set headlines at 48 to 56 px, the opening at 80 px or more, body text at 28 px, labels in a figure at 24 px or more, and sources at 18 px. Code is 22 px or more, at most about 14 lines. When something does not fit, cut it or split the slide.
+- Show the evidence as a figure the headline describes: a bar pair, one dot per person, a worked sum, a timeline. Crop or redraw a screenshot to the one part that matters. Label the marks directly. The same accent marks the same thing on every slide.
+- Change the composition with the content: a full-width chart, a number beside its explanation, a diagram, a full-color slide for the opening, the closing and a turn in the argument. Keep headlines at the same place and size on evidence slides, so only the figure changes as you advance.
+- Take the colors from the subject or the organization: one dark or strong field color, one accent, and neutrals. A deck looks the same for everyone, so write plain colors instead of `light-dark()`.
+- When a deck should match an earlier one, read that deck with the `artifact` tool and start from its file instead of the example. Keep its styles and the kinds of slides it uses, and replace the content.
 - Leave out agenda, thank-you and logo slides, and text the speaker will say.
 
 ## Build it
 
-Use `examples/slides.html` as the working shell and replace its colors and figures. Keep every slide in the same document as a section with a unique ID. Use responsive type and leave room for the controls. On small screens let long content scroll rather than clipping it.
+Copy `examples/slides.html`. Keep its two parts marked "The deck" as they are: they scale the slides, move between them, show all of them, show notes, fit phones and print one slide per page. Replace the talk's own styles and the sections. Each slide is a `<section>` with a unique ID directly inside `<main data-amp-deck>`, with a headline, a figure and a source as its rows.
 
-- Show one slide at a time with Previous, Next and the current position. Support arrow keys, Page Up and Page Down (what clickers send), Home and End without taking keys from form inputs. Make the first and last boundaries clear. Open a linked slide directly.
-- In print CSS, show all slides in order, hide navigation, and start a new page before each slide except the first. Keep labels legible without background colors.
-- Step through every slide at presentation and narrow widths. Print to PDF from a middle slide and check that each slide occupies one page, with no clipped text, controls or blank pages.
+Check it at one size, 1280 by 800, because every other size is the same picture scaled:
+
+- Run `[...document.querySelectorAll('main > section')].filter((s) => s.scrollHeight > 720 || s.scrollWidth > 1280).map((s) => s.id)` in the page. It lists the slides whose content does not fit.
+- Press `o` to see all slides at once and take one screenshot. Fix slides that are empty, crowded or look alike, then look at each slide you changed at full size.
