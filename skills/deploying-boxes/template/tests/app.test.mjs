@@ -20,7 +20,11 @@ const publicJWK = {
 	alg: 'RS256'
 };
 
-function signIDToken(claims) {
+// Amp signs preview viewers with a key of its own, published at its own URL.
+const previewKeys = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const previewJWK = { ...publicJWK, ...previewKeys.publicKey.export({ format: 'jwk' }) };
+
+function signIDToken(claims, key = privateKey) {
 	const header = Buffer.from(
 		JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: publicJWK.kid })
 	).toString('base64url');
@@ -28,7 +32,7 @@ function signIDToken(claims) {
 	const signature = signData(
 		'RSA-SHA256',
 		Buffer.from(`${header}.${payload}`, 'ascii'),
-		privateKey
+		key
 	).toString('base64url');
 	return `${header}.${payload}.${signature}`;
 }
@@ -89,6 +93,9 @@ globalThis.fetch = async (input, init) => {
 			token_endpoint: 'https://bad-issuer.example.test/token',
 			jwks_uri: 'https://bad-issuer.example.test/jwks'
 		});
+	}
+	if (url === `${providers.amp.issuer}/preview-jwks`) {
+		return Response.json({ keys: [previewJWK] });
 	}
 	if (url.endsWith('/jwks')) {
 		return Response.json({ keys: [publicJWK] });
@@ -303,6 +310,55 @@ test('posting and deleting notes is scoped to the signed-in user', async () => {
 	assert.equal((await del(sessionCookie('user_a', 'Alice'))).status, 200);
 	const after = await (await request('/', { headers: { cookie: sessionCookie('user_a', 'Alice') } })).text();
 	assert.doesNotMatch(after, /hello from alice/);
+});
+
+test('the rail preview page is public but its data needs a viewer signed by Amp', async () => {
+	assert.match(await (await request('/login')).text(), /name="amp-preview" content="v1; enabled; iframe"/);
+	const redirected = await request('/?amp-preview=dark');
+	assert.equal(redirected.headers.get('location'), '/amp-preview?amp-preview=dark');
+	const page = await (await request('/amp-preview?amp-preview=dark')).text();
+	assert.doesNotMatch(page, /hello from/);
+
+	for (const provider of Object.values(providers)) {
+		// Amp signs the viewer with its own issuer, whichever provider hosts the client.
+		await server.init({ env: envFor(provider, { APP_ALLOWED_USER_IDS: 'user_allowed' }) });
+		const iat = Math.floor(Date.now() / 1000);
+		const preview = (overrides = {}, key = previewKeys.privateKey) =>
+			request('/api/amp-preview', {
+				headers: {
+					'x-amp-preview-viewer': signIDToken({
+						iss: providers.amp.issuer,
+						aud: `${origin}/api/amp-preview`,
+						client_id: provider.clientID,
+						purpose: 'amp-preview',
+						sub: 'user_allowed',
+						iat,
+						exp: iat + 30,
+						...overrides
+					}, key)
+				}
+			});
+		const response = await preview();
+		assert.equal(response.status, 200);
+		assert.equal(typeof (await response.json()).count, 'number');
+		assert.equal((await preview({ sub: 'user_other' })).status, 403);
+		assert.equal((await preview({}, privateKey)).status, 401, 'signed with the sign-in key');
+		for (const overrides of [
+			{ iss: 'https://other.example.test/oauth' },
+			{ aud: 'https://other.example.test/api/amp-preview' },
+			{ aud: provider.clientID },
+			{ client_id: 'other' },
+			{ purpose: 'other' },
+			{ iat: iat - 60, exp: iat - 30 },
+			{ iat: iat + 60, exp: iat + 90 },
+			{ exp: iat + 3600 }
+		]) {
+			assert.equal((await preview(overrides)).status, 401, JSON.stringify(overrides));
+		}
+	}
+	await server.init({ env: envFor(providers.workos) });
+	const cookieOnly = await request('/api/amp-preview', { headers: { cookie: sessionCookie() } });
+	assert.equal(cookieOnly.status, 401);
 });
 
 test('form posts from another origin are rejected', async () => {

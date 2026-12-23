@@ -24,7 +24,7 @@ export interface AuthedUser {
 /**
  * App access only. Being signed in, or allowed here, does not give someone access to the Box.
  */
-export function canAccessApp(user: AuthedUser | null): boolean {
+export function canAccessApp(user: Pick<AuthedUser, 'id'> | null): boolean {
 	if (user === null) return false;
 	const allowed = (env.APP_ALLOWED_USER_IDS ?? '')
 		.split(',')

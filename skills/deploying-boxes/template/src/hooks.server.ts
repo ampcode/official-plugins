@@ -8,10 +8,23 @@ import {
 import { SECURE_COOKIES } from '$lib/server/config';
 
 /** Paths reachable without a session cookie. */
-const PUBLIC = new Set(['/login', '/auth/signin', '/auth/callback', '/auth/signout', '/health']);
+const PUBLIC = new Set([
+	'/login',
+	'/auth/signin',
+	'/auth/callback',
+	'/auth/signout',
+	'/health',
+	// The preview page holds no data. Its endpoint verifies Amp's signed viewer instead of a cookie.
+	'/amp-preview',
+	'/api/amp-preview'
+]);
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
+	const previewTheme = event.url.searchParams.get('amp-preview');
+	if (previewTheme && event.request.method === 'GET' && pathname !== '/amp-preview') {
+		redirect(307, `/amp-preview?amp-preview=${previewTheme === 'dark' ? 'dark' : 'light'}`);
+	}
 	event.locals.user = null;
 	event.locals.accessToken = null;
 	try {

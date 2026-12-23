@@ -18,6 +18,15 @@ export function defaultOAuthIssuer(clientID: string): string {
 }
 
 /**
+ * Issuer of the viewer JWT on rail preview requests. It is always Amp itself, also when WorkOS
+ * hosts the app's OAuth client.
+ */
+export function previewIssuer(): string {
+	const issuer = env.AMP_OAUTH_ISSUER?.trim() || AMP_OAUTH_ISSUER;
+	return issuer === WORKOS_OAUTH_ISSUER ? AMP_OAUTH_ISSUER : issuer;
+}
+
+/**
  * Where Amp sends the user back after sign-in. On a Box this defaults to the deployment URL,
  * so only local development needs to set AMP_OAUTH_REDIRECT_URI explicitly.
  */

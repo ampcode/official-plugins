@@ -318,15 +318,13 @@ async function requestTokens(
   };
 }
 
-async function verifyIDToken(
-  config: OAuthConfig,
+/** Checks an RS256 JWT's signature against the JWKS. The caller must still check every claim. */
+export async function verifySignedClaims(
   jwksURL: string,
-  idToken: string,
-  expectedNonce: string,
-  fetchFn: typeof fetch,
-  now: number,
-): Promise<OAuthIdentity> {
-  const parts = idToken.split(".");
+  token: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<Record<string, unknown>> {
+  const parts = token.split(".");
   if (parts.length !== 3 || parts.some((part) => !part)) {
     throw new Error("Amp returned a malformed ID token");
   }
@@ -343,6 +341,8 @@ async function verifyIDToken(
   }
 
   const jwksResponse = await fetchFn(jwksURL, {
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
     headers: { Accept: "application/json" },
   });
   const jwks = (await jwksResponse.json().catch(() => null)) as Record<
@@ -382,7 +382,18 @@ async function verifyIDToken(
   if (!signatureValid) {
     throw new Error("Amp ID token signature is invalid");
   }
+  return claims;
+}
 
+async function verifyIDToken(
+  config: OAuthConfig,
+  jwksURL: string,
+  idToken: string,
+  expectedNonce: string,
+  fetchFn: typeof fetch,
+  now: number,
+): Promise<OAuthIdentity> {
+  const claims = await verifySignedClaims(jwksURL, idToken, fetchFn);
   const audiences =
     typeof claims.aud === "string"
       ? [claims.aud]

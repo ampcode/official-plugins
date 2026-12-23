@@ -1,11 +1,14 @@
 # Guestbook — an Amp Box app starter
 
 A small SvelteKit app that runs as a deployment on an Amp Box. Signed-in Amp users can leave
-notes. It shows the two pieces an app with Amp login needs:
+notes. It shows the pieces an app with Amp login needs:
 
 - **Sign in with Amp** (`src/lib/server/oauth.ts`, `src/lib/server/auth.ts`, `src/routes/auth/`):
   OAuth authorization code flow with PKCE, verified RS256 ID tokens, sealed HttpOnly session
   cookies, and refresh.
+- **Rail preview** (`src/routes/amp-preview/`, `src/routes/api/amp-preview/`,
+  `src/lib/server/preview.ts`): what people see when they hover over the pinned app in Amp. The
+  data endpoint accepts only a viewer that Amp signed for it.
 - **Box deployment** (`.amp/box.yaml`): how the app is built and run on the Box. The SQLite
   database lives in `AMP_DEPLOYMENT_DATA_DIRECTORY`, so it survives deploys.
 

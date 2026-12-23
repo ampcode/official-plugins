@@ -1,6 +1,6 @@
 ---
 name: deploying-boxes
-description: Deploys websites and tools as named deployments on an always-on Amp Box with `amp boxes deploy`, manages their secrets, sets a Box's run schedule (daily or on chosen weekdays) and starts or stops it, also for a set time, to save costs, renames a Box, shows its projected monthly cost, starts threads on a deployment's live release, makes a deployment private to the Box's owner or workspace, adds Amp's review widget to an app's pages, serves an app on the owner's own domain, and adds Sign in with Amp to an app, with a bundled SvelteKit starter. Use for first deploys, redeploys, adding another app to a Box, creating personal or workspace Boxes and choosing their size, questions about what a Box costs, running a Box only during certain hours, renaming a Box, failed or stuck Box deploys, live production work on a Box, building an app with Amp login, limiting who can open an app, adding the review or feedback widget to a Box app, or giving a Box app a custom domain or moving a thread portal's custom hostname to a Box. Boxes were formerly called perma-orbs.
+description: Deploys websites and tools as named deployments on an always-on Amp Box with `amp boxes deploy`, manages their secrets, sets a Box's run schedule (daily or on chosen weekdays) and starts or stops it, also for a set time, to save costs, renames a Box, shows its projected monthly cost, starts threads on a deployment's live release, makes a deployment private to the Box's owner or workspace, adds Amp's review widget to an app's pages, gives an app a live preview in Amp's navigation rail, serves an app on the owner's own domain, and adds Sign in with Amp to an app, with a bundled SvelteKit starter. Use for first deploys, redeploys, adding another app to a Box, creating personal or workspace Boxes and choosing their size, questions about what a Box costs, running a Box only during certain hours, renaming a Box, failed or stuck Box deploys, live production work on a Box, building an app with Amp login, limiting who can open an app, adding the review or feedback widget to a Box app, adding or fixing the preview shown when hovering over a pinned Box app, or giving a Box app a custom domain or moving a thread portal's custom hostname to a Box. Boxes were formerly called perma-orbs.
 metadata:
   feature: boxes
 ---
@@ -29,6 +29,7 @@ Boxes were called perma-orbs before they were renamed, with no compatibility ali
 - The pilot limits how many Boxes each owner (each user and each workspace) can have and how many machines exist in total; when this was written the limits were 5 Boxes per owner and 50 machines overall. The server enforces the live limits, so trust its error over these numbers.
 - Work from the app's Git checkout. A thread started from **New Box** on the web Boxes pages asks for a new Box and has no repository: ask what the user wants to host, and get that app's repository or create a new one before creating the Box. Deploy uses the checkout's HTTPS `origin`, or `--repo <https-url>`, with the Git credentials of the machine running the CLI. For a checkout without a remote, use `amp projects create --help` to choose the ownership and `--push` options for a new Amp-hosted repository.
 - For a new app that needs Amp login, start from this skill's `template/` as described in `reference/sign-in-with-amp.md`.
+- Give every app you build for a Box a live preview, without being asked, and mention it when you report the deployment. See "Rail preview".
 - Read the app's start command and use its existing framework and package manager. The public HTTP server must listen on `0.0.0.0` at the `PORT` environment variable.
 
 ## Configure `.amp/box.yaml`
@@ -121,6 +122,12 @@ Amp's review widget is a button on an app's pages: a visitor selects part of the
 - On a public deployment it starts hidden, and Cmd+. on a keyboard or three quick taps on a touch screen show it. Sending a comment asks the visitor to sign in to Amp and works only for the Box's owner or, on a workspace Box, its members.
 - An app that already loads a project's feedback widget script (`<script src="https://ampcode.com/w/<client ID>.js">`) can keep it: on a deployment with `--widget`, that script leaves the page to the Box widget. Apps that load `/jellyware/widget.js` with `AMP_BOX` themselves keep working; `--widget` replaces that code, so remove it when turning the widget on.
 - Check that `amp boxes deploy --help` lists `--widget`; if it does not, run `amp update`.
+
+## Rail preview
+
+People pin Box apps to Amp's left navigation rail. Hovering over a pinned app shows a live preview when the app offers one: a small page with what they want to know at a glance, such as the number of open reports. Build it as part of every new app that has pages. For an app that already exists, add it when the user asks, and offer it when you deploy that app to a Box for the first time.
+
+Read `reference/previews.md` before you build one. The template has a working preview; replace its content with what matters in the app. The rule that is easy to break: the frame usually lacks the app's session cookie, so an app with Sign in with Amp must verify the viewer that Amp signs for `/api/amp-preview`, and must never return private data only because `amp-preview` is in the URL.
 
 ## Custom domains
 
@@ -224,7 +231,7 @@ One Box app URL can serve three surfaces by checking its query string:
 
 - **Full app** (no Amp query parameter): normal full-page UI.
 - **Interactive Sidebar View** (`?amp-sidebar-view=light` or `dark`): Amp loads any Box app added as a Sidebar View interactively with this parameter, signs in private Box apps automatically, and never shows the floating feedback button. Design for a narrow column (225 to 260px wide) with zero horizontal scroll, load `<script src="https://ampcode.com/api/app-kit/v1/view.js"></script>` in `<head>` to inherit Amp's theme variables and transparent sidebar surface, report content height with `window.parent.postMessage({ type: 'amp-view-height', height }, '*')` (clamped to 96–640px), open detail pages beside the sidebar with `{ type: 'amp-view-open-url', url }` on click, and open Amp pages with `<a href="https://ampcode.com/threads/..." target="_amp">` or `{ type: 'amp-portal-open-amp-url', url }`. After deploying, add the URL with `manage_amp(topic: 'sidebar_sections', operation: 'create_view', parameters: { name, url, scope? })`.
-- **Rail hover preview** (`?amp-preview=light` or `dark`): opt in by returning `<meta name="amp-preview" content="v1; enabled; iframe">` in initial HTML or the `x-amp-preview: v1; enabled; iframe` HTTP header. Render a non-interactive 384×240 snapshot with data inline so it is ready on `load`.
+- **Rail hover preview** (`?amp-preview=light` or `dark`): opt in by returning `<meta name="amp-preview" content="v1; enabled; iframe">` in initial HTML or the `x-amp-preview: v1; enabled; iframe` HTTP header. Render a non-interactive 384×240 snapshot, as described in "Rail preview". It gets private data differently from a Sidebar View, where the app's own sign-in works.
 
 ## Rename a Box
 

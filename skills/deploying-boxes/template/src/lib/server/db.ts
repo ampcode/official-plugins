@@ -67,6 +67,10 @@ export function listEntries(limit = 100): Entry[] {
 	return rows.map(toEntry);
 }
 
+export function countEntries(): number {
+	return (db.prepare('SELECT count(*) AS count FROM entries').get() as { count: number }).count;
+}
+
 export function addEntry(user: { id: string; displayName: string }, body: string): Entry {
 	const trimmed = body.trim();
 	if (!trimmed || trimmed.length > MAX_ENTRY_LENGTH) {

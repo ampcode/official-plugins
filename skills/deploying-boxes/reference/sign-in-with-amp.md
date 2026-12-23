@@ -18,12 +18,13 @@ git init -b main && pnpm install && pnpm check && pnpm test
 | `src/lib/server/oauth.ts`, `auth.ts`, `src/routes/auth/*` | Sign in with Amp: lazy cached OIDC discovery, PKCE, verified RS256 ID token, sealed HttpOnly cookies, refresh |
 | `src/hooks.server.ts` | Requires a session except for `/login`, `/health`, and `/auth/*`; blocks cross-origin form posts |
 | `src/lib/server/db.ts` | SQLite at `$AMP_DEPLOYMENT_DATA_DIRECTORY/app.sqlite`, schema created on start |
+| `src/routes/amp-preview/`, `src/routes/api/amp-preview/`, `src/lib/server/preview.ts` | Live preview in Amp's navigation rail; see `reference/previews.md` |
 | `.amp/box.yaml` | Build command and `web` service |
-| `tests/app.test.mjs` | Anonymous routing, OIDC discovery for both providers, callback state check, per-user notes, CSRF |
+| `tests/app.test.mjs` | Anonymous routing, OIDC discovery for both providers, callback state check, per-user notes, preview viewer checks, CSRF |
 
 Then:
 
-1. Rename the app: `"name"` in `package.json`, the `<title>` and `<h1>` in `src/routes/+page.svelte` and `src/routes/login/+page.svelte`, and the heading in `README.md`. Keep the auth and database modules.
+1. Rename the app: `"name"` in `package.json`, the `<title>` and `<h1>` in `src/routes/+page.svelte` and `src/routes/login/+page.svelte`, and the heading in `README.md`. Keep the auth and database modules, and make `src/routes/amp-preview/` and `src/routes/api/amp-preview/` show what matters in this app.
 2. Commit, give the repository an HTTPS remote, and push. For a new repository, `amp projects create --push` creates an Amp-hosted repository and an Amp project for it. Run `amp projects create --help` to choose the ownership options.
 3. Run the first deploy as described in `SKILL.md`. Without credentials the app still starts: `/health` returns `{"ok":true}`, `/` redirects to `/login`, and the login page says Sign in with Amp is not configured yet.
 
