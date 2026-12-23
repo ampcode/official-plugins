@@ -8,7 +8,7 @@ Write one complete HTML document at `.amp/in/artifacts/<name>.html`. Someone sho
 
 ## Make it look right
 
-Copy this base into the page's `<style>` and build on it. It suits pages people work with, such as decisions, dashboards and references, as it stands. A deck, lesson, prototype, report, landing page or game needs its own type scale. Except for a report, it also needs its own accent, taken from the subject, such as the orange of a station's signs. Check a new accent for contrast in both themes.
+Copy this base into the page's `<style>` and build on it. It suits pages people work with, such as decisions, dashboards and references, as it stands: a page opens beside the thread, so its text and controls match the size of Amp's own. A deck, lesson, prototype, report, landing page or game needs its own type scale. Except for a report, it also needs its own accent, taken from the subject, such as the orange of a station's signs. Check a new accent for contrast in both themes.
 
 ```css
 :root {
@@ -19,31 +19,33 @@ Copy this base into the page's `<style>` and build on it. It suits pages people 
 	--muted: light-dark(#62625f, #a5a5a1);
 	--line: light-dark(#dededb, #383836);
 	--accent: light-dark(#1f5fbf, #8ab4f8); /* links, selection, the one thing to notice */
-	--on-accent: light-dark(#ffffff, #10203a);
 	--alert: light-dark(#b3261e, #f2a29b); /* failures and overdue only */
 	--context: light-dark(#a9a9a5, #6a6a66); /* chart marks that are not the point; never text */
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 system-ui, sans-serif; }
 main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 0.5rem; text-wrap: balance; }
-h2 { font-size: 1.05rem; line-height: 1.35; margin: 0 0 0.25rem; }
+h1 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 0.5rem; text-wrap: balance; }
+h2 { font-size: 1rem; line-height: 1.4; margin: 0 0 0.25rem; }
 h1, h2, b, strong { font-weight: 600; }
 p { margin: 0 0 0.75rem; max-width: 65ch; }
 small, .muted { font-size: 0.8125rem; color: var(--muted); }
 a, summary { color: var(--accent); }
 button, input, select, textarea { font: inherit; color: inherit; }
-input, select, textarea { font-size: 16px; } /* smaller makes iPhones zoom in on focus */
-button { min-height: 2.5rem; padding: 0.4rem 0.9rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--bg); cursor: pointer; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button { min-height: 1.75rem; padding: 0.15rem 0.625rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--bg); font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
+button.primary { background: var(--text); border-color: var(--text); color: var(--bg); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (pointer: coarse) { button, input, select { min-height: 2.75rem; } }
+@media (pointer: coarse) {
+	body { font-size: 15px; }
+	button, input, select { min-height: 2.75rem; }
+	input, select, textarea { font-size: 16px; } /* smaller makes iPhones zoom in on focus */
+}
 ```
 
 - Write every color as `light-dark(light, dark)`. Amp sets the reader's theme through `color-scheme`, which `light-dark()` follows and a `prefers-color-scheme` query can miss. Keep text at 4.5:1 contrast or more in both themes, and never fade text with `opacity`.
-- Draw the page in neutrals first. Then give the accent to one kind of thing: the current selection, the main action, or the mark the headline is about. Assume success and leave it neutral; color what failed or is late. When nearly everything failed, color only the worst or newest, in the accent.
+- Draw the page in neutrals first. Then give the accent to one kind of thing: links, the current selection, or the mark the headline is about. Buttons stay neutral. Assume success and leave it neutral; color what failed or is late. When nearly everything failed, color only the worst or newest, in the accent.
 - Separate groups with space, then a hairline. Draw a box only around something that is an object in its own right, such as a phone screen, a document or a dialog.
-- Keep the main heading to three lines at 390px, about ten words. Use at most four text sizes, not counting text inside a drawing or a mocked product. Set repeated items, their labels and their controls in body size, and keep the smallest size for sources and dates.
+- Keep the main heading to three lines at 390px, about ten words. Use at most four text sizes, not counting text inside a drawing or a mocked product. Set repeated items and their labels in body size, and keep the smallest size for controls, sources and dates.
 - Leave the page still unless movement explains something. When anything moves beyond a button press, read `reference/animation.md`.
 - Get character from one large thing the subject supplies: a drawing, a chart, the product itself, a number that matters. Decoration that would fit any other subject adds none. Cream paper with a serif and dark green, purple gradients, small capital labels above headings, emoji and rows of equal cards all read as generated.
 
