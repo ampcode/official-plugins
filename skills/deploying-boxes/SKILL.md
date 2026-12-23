@@ -218,6 +218,14 @@ From an agent, call `list_runners` and pick the Box's runner (its ID is `box-<bo
 - The thread runs as `user` and can read and write each deployment's data directory and `home` without sudo. A file created after the last deploy, such as a new SQLite database, may stay writable only by whoever created it, the app or the thread, until the next deploy; redeploy, or use sudo, when the other side needs to write it.
 - The thread does not get deployment secrets in its environment. They are in the deployment's `environmentFile`; never print them.
 
+## Sidebar Views and Rail Previews
+
+One Box app URL can serve three surfaces by checking its query string:
+
+- **Full app** (no Amp query parameter): normal full-page UI.
+- **Interactive Sidebar View** (`?amp-sidebar-view=light` or `dark`): Amp loads any Box app added as a Sidebar View interactively with this parameter, signs in private Box apps automatically, and never shows the floating feedback button. Design for a narrow column (225 to 260px wide) with zero horizontal scroll, load `<script src="https://ampcode.com/api/app-kit/v1/view.js"></script>` in `<head>` to inherit Amp's theme variables and transparent sidebar surface, report content height with `window.parent.postMessage({ type: 'amp-view-height', height }, '*')` (clamped to 96–640px), open detail pages beside the sidebar with `{ type: 'amp-view-open-url', url }` on click, and open Amp pages with `<a href="https://ampcode.com/threads/..." target="_amp">` or `{ type: 'amp-portal-open-amp-url', url }`. After deploying, add the URL with `manage_amp(topic: 'sidebar_sections', operation: 'create_view', parameters: { name, url, scope? })`.
+- **Rail hover preview** (`?amp-preview=light` or `dark`): opt in by returning `<meta name="amp-preview" content="v1; enabled; iframe">` in initial HTML or the `x-amp-preview: v1; enabled; iframe` HTTP header. Render a non-interactive 384×240 snapshot with data inline so it is ready on `load`.
+
 ## Rename a Box
 
 `amp boxes rename <namespace>/<box> <new-name>` renames a Box within its namespace. Only its owner, or for a workspace Box its creator or a workspace admin, can rename it. The Box keeps its deployments with their URLs, data, and secrets, its runner, schedule, and threads. The old name is free at once and does not redirect, and a Box cannot move to another namespace. The new name must not match another of the owner's Boxes or deployments, and a rename is refused while a deploy runs. If `amp boxes --help` does not list `rename`, run `amp update`.
