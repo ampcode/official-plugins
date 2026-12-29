@@ -12,6 +12,7 @@ Most readers read the opening, scan the headings, and read the detail only where
 - Write headings that state the takeaway of their section, such as "Write to both stores first, then switch reads", not its topic, such as "Migration strategy".
 - Put one idea in each paragraph, carry the point in its first sentence, and keep it to two to four sentences. Use a list only when the content is list shaped, and never start bullets with bold labels.
 - Choose the form by the content: a numbered list for a sequence, a checklist for steps someone will tick off, a table to compare several things on the same attributes, a code block for code, commands, and exact text, and an embedded visual for behavior, structure, and amounts.
+- When a document holds many items, open with what the set shows, discuss the few that matter most, and give the rest one line each under group headings. Keep a table cell to a few words; a paragraph belongs below the table or in a linked artifact.
 - Use the same word for the same thing throughout. In a document for engineers, put file paths, commands, and identifiers in code formatting.
 - Size the document to its content. A short document is a few paragraphs. Leave out a part with nothing to say instead of filling it.
 

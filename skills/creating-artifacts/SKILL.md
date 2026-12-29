@@ -12,7 +12,7 @@ An artifact is content attached to a thread that people can open and share. Choo
 ## Choose the kind
 
 - Use a document (`kind: "document"`) for prose people read, edit, or comment on in place. Write it as Markdown.
-- Only when the `artifact` tool offers `kind: "pages"`, use it for a presentation, dashboard, set of decisions with buttons, site with navigation, interactive lesson, multi-screen prototype, game, landing page, illustrated report people only read, or other experience that needs the full pane. Build one standalone HTML file that also works offline outside Amp. If `pages` is absent, use the existing document or visual workflow instead, such as a slide outline in a document or an inline dashboard in a visual.
+- Only when the `artifact` tool offers `kind: "pages"`, use it for a presentation, dashboard, collection of many items, set of decisions with buttons, site with navigation, interactive lesson, multi-screen prototype, game, landing page, illustrated report people only read, or other experience that needs the full pane. Build one standalone HTML file that also works offline outside Amp. If `pages` is absent, use the existing document or visual workflow instead, such as a slide outline in a document or an inline dashboard in a visual.
 - Use a visual (`kind: "visual"`) for one self-contained HTML view shown inline in a reply or document. One picture, one animated or stepped diagram, or one matrix with sliders is a visual; several screens, exercises, or buttons that send answers make it `pages`:
   - Data: a trend over time, a ranking, a distribution, or a comparison across more than about six values.
   - Systems: any diagram, such as an architecture, flowchart, sequence, state machine, timeline, race between callers, tree, or commit graph, including small static ones.
@@ -40,7 +40,7 @@ An artifact is content attached to a thread that people can open and share. Choo
   - `reference/slides.md` for a presentation. Example: `examples/slides.html`.
   - `reference/lessons.md` for teaching a concept.
   - `reference/prototypes.md` for clicking through a product flow.
-  - `reference/lookups.md` for finding one entry among many.
+  - `reference/collections.md` for many items, to browse or to look one up in: a list, catalog, gallery, roundup, directory, or set of examples, ideas or findings. Example: `examples/collection.html`.
   - `reference/reports.md` for a long read that makes an argument.
   - `reference/landing-pages.md` for presenting a product or event to strangers.
   - `reference/games.md` for a game or simulation that fills the pane.

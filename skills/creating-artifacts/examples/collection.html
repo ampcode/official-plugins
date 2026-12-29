@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Bridge spans</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--bg: light-dark(#ffffff, #161616);
+				--soft: light-dark(#f4f4f3, #222222);
+				--text: light-dark(#1c1c1b, #ededec);
+				--muted: light-dark(#62625f, #a5a5a1);
+				--line: light-dark(#dededb, #383836);
+				--accent: light-dark(#b03a20, #ff9a80); /* the Golden Gate's paint */
+			}
+			* { box-sizing: border-box; }
+			body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
+			main { max-width: 72rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+			h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 0.5rem; text-wrap: balance; }
+			h2 { font-size: 1rem; line-height: 1.35; margin: 0; }
+			h1, h2 { font-weight: 600; }
+			p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+			.muted { color: var(--muted); }
+			button { font: inherit; color: inherit; cursor: pointer; }
+			:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+			/* The lead: the longest bridge of each kind, all to one scale. */
+			#lead { margin: 2.5rem 0 3.5rem; }
+			#lead button { display: block; width: 100%; padding: 0 0 1.25rem; border: 0; background: none; text-align: left; }
+			#lead svg { display: block; width: 100%; height: auto; overflow: visible; }
+			#lead path { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+			#lead .cable { stroke-width: 1; }
+			#lead button:first-child path { stroke: var(--accent); }
+			#lead b { font-weight: 600; }
+
+			/* The whole set: one line each. */
+			#all { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem; border-top: 1px solid var(--text); padding-top: 1rem; }
+			#all button { display: flex; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0.25rem 0; border: 0; background: none; text-align: left; }
+			#all button span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+			#all button:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+
+			dialog { width: min(32rem, 100vw - 2rem); padding: 1.75rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--bg); color: var(--text); font-size: 15px; }
+			dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+			dialog h2 { font-size: 1.375rem; line-height: 1.25; margin: 0 2.5rem 0.5rem 0; }
+			dialog h2:focus-visible { outline: 0; }
+			.close { position: absolute; top: 1rem; right: 1rem; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--soft); }
+
+			@media (max-width: 800px) { #all { grid-template-columns: 1fr 1fr; } }
+			@media (max-width: 500px) {
+				main { padding: 1.75rem 1.25rem 3rem; }
+				#lead { margin: 2rem 0 2rem; }
+				#all { grid-template-columns: 1fr; gap: 1.75rem; }
+				#all button { min-height: 2.75rem; align-items: center; }
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Only hanging a road from cables crosses a mile</h1>
+			<p class="muted">The longest bridge of each kind here, drawn to one scale. Below, all 16 by what holds them up.</p>
+			<div id="lead"></div>
+			<div id="all"></div>
+		</main>
+		<dialog aria-labelledby="name"></dialog>
+		<script>
+			const kinds = ['Hung from cables', 'Tied to towers', 'Held up by an arch', 'Balanced on piers']
+			// name, kind, main span in meters, year, one fact worth opening
+			const bridges = [
+				['1915 Çanakkale', 0, 2023, 2022, 'The span is 2,023 meters for the centenary of the Turkish Republic in 2023.'],
+				['Akashi Kaikyo', 0, 1991, 1998, 'It was planned at 1,990 meters. The 1995 Kobe earthquake pushed the towers a meter apart.'],
+				['Humber', 0, 1410, 1981, 'The tops of its towers stand slightly farther apart than their feet, because the Earth curves.'],
+				['Golden Gate', 0, 1280, 1937, 'It held the record for 27 years. The orange began as the color of the primer.'],
+				['Brooklyn', 0, 486, 1883, 'Emily Roebling ran the site for years after her husband fell ill.'],
+				['Russky', 1, 1104, 2012, 'Straight cables run from the towers to the deck, so it needs no anchor blocks on shore.'],
+				['Sutong', 1, 1088, 2008, 'It was the first bridge of its kind to pass a kilometer.'],
+				['Normandy', 1, 856, 1995, 'It crosses the mouth of the Seine near Le Havre.'],
+				['Millau', 1, 342, 2004, 'Its spans are modest. Its tallest mast stands higher than the Eiffel Tower.'],
+				['Chaotianmen', 2, 552, 2009, 'Cars cross on the upper deck and trains on the lower one.'],
+				['New River Gorge', 2, 518, 1977, 'Once a year it closes to traffic and people parachute from it.'],
+				['Sydney Harbour', 2, 503, 1932, 'Both halves of the arch were built out from the shore until they met.'],
+				['Iron Bridge', 2, 30, 1781, 'The first major bridge made of cast iron.'],
+				['Quebec', 3, 549, 1919, 'It collapsed twice during construction before it held.'],
+				['Forth', 3, 521, 1890, 'Its engineers explained the balance with two seated men holding up a third.'],
+				['Howrah', 3, 457, 1943, 'It was riveted together, without nuts and bolts.'],
+			].map(([name, kind, span, year, fact], id) => ({ id, name, kind, span, year, fact }))
+
+			// One drawing per kind, scaled by the real span. Change these for your subject.
+			const W = 1000, scale = W / 2023, deck = 96
+			const drawing = {
+				0: (w) => [`M0 ${deck}H${w}M0 ${deck + 14}V${deck - 84}M${w} ${deck + 14}V${deck - 84}`, `M0 ${deck - 84}Q${w / 2} ${deck + 70} ${w} ${deck - 84}` + hangers(w, (t) => deck - 84 + 308 * t * (1 - t))],
+				1: (w) => [`M0 ${deck}H${w}M0 ${deck + 14}V${deck - 84}M${w} ${deck + 14}V${deck - 84}`, [1, 2, 3, 4, 5, 6].map((i) => `M0 ${deck - 84 + i * 5}L${(w * i) / 13} ${deck}M${w} ${deck - 84 + i * 5}L${w - (w * i) / 13} ${deck}`).join('')],
+				2: (w) => [`M0 ${deck}H${w}M0 ${deck + 14}Q${w / 2} ${deck - 120} ${w} ${deck + 14}`, hangers(w, (t) => deck + 14 - 268 * t * (1 - t))],
+				3: (w) => [`M0 ${deck}H${w}M0 ${deck + 14}V${deck - 54}L${w * 0.36} ${deck - 14}H${w * 0.64}L${w} ${deck - 54}V${deck + 14}`, hangers(w, (t) => deck - 14 - 40 * Math.max(0, 1 - Math.min(t, 1 - t) / 0.36))],
+			}
+			function hangers(w, y) {
+				return Array.from({ length: 21 }, (_, i) => (i + 1) / 22).filter((t) => y(t) < deck - 1).map((t) => `M${t * w} ${y(t).toFixed(1)}V${deck}`).join('')
+			}
+			const longest = kinds.map((_, k) => bridges.filter((b) => b.kind === k).sort((a, b) => b.span - a.span)[0]).sort((a, b) => b.span - a.span)
+			const meters = (n) => `${n.toLocaleString('en-US')} m`
+
+			document.getElementById('lead').innerHTML = longest.map((b) => {
+				const [frame, cables] = drawing[b.kind](b.span * scale)
+				return `<button data-id="${b.id}"><svg viewBox="-2 8 ${W + 4} 106" aria-hidden="true"><path d="${frame}"/><path class="cable" d="${cables}"/></svg><b>${b.name}</b> <span class="muted">${meters(b.span)}, ${kinds[b.kind].toLowerCase()}</span></button>`
+			}).join('')
+			document.getElementById('all').innerHTML = kinds.map((kind, k) => `<section><h2>${kind}</h2>${bridges.filter((b) => b.kind === k).map((b) => `<button data-id="${b.id}"><span>${b.name}</span><span>${meters(b.span)}</span></button>`).join('')}</section>`).join('')
+
+			const dialog = document.querySelector('dialog')
+			function open() {
+				const b = bridges[location.hash.slice(1)]
+				if (!b) return dialog.close()
+				dialog.innerHTML = `<button class="close" aria-label="Close">✕</button><h2 id="name" tabindex="-1" autofocus>${b.name}</h2><p>${b.fact}</p><p class="muted">${meters(b.span)} main span, opened ${b.year}</p>`
+				if (!dialog.open) dialog.showModal()
+			}
+			document.addEventListener('click', (e) => {
+				const item = e.target.closest('[data-id]')
+				if (item) location.hash = item.dataset.id
+				if (e.target === dialog || e.target.closest('.close')) dialog.close()
+			})
+			dialog.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search))
+			addEventListener('hashchange', open)
+			open()
+		</script>
+	</body>
+</html>

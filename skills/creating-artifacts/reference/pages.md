@@ -8,7 +8,7 @@ Write one complete HTML document at `.amp/in/artifacts/<name>.html`. Someone sho
 
 ## Make it look right
 
-Copy this base into the page's `<style>` and build on it. It suits pages people work with, such as decisions, dashboards and references, as it stands: a page opens beside the thread, so its text and controls match the size of Amp's own. A deck, lesson, prototype, report, landing page or game needs its own type scale. Except for a report, it also needs its own accent, taken from the subject, such as the orange of a station's signs. Check a new accent for contrast in both themes.
+Copy this base into the page's `<style>` and build on it. It suits pages people work with, such as decisions and dashboards, as it stands: a page opens beside the thread, so its text and controls match the size of Amp's own. A deck, collection, lesson, prototype, report, landing page or game needs its own type scale. Except for a report, it also needs its own accent, taken from the subject, such as the orange of a station's signs. Check a new accent for contrast in both themes.
 
 ```css
 :root {
