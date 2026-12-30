@@ -54,10 +54,13 @@ Instructions go here.
 - "PDF tool" (no trigger context)
 
 ### Optional fields
+
+For skills intended for multiple clients, follow the [Agent Skills specification](https://agentskills.io/specification#frontmatter).
+
 - `license`: License identifier (e.g., "MIT", "Apache-2.0")
 - `compatibility`: Max 500 characters describing compatibility requirements
-- `metadata`: Arbitrary metadata object
-- `allowed-tools`: List of tools the skill can use
+- `metadata`: Use a map of string keys and string values for portable skills. Amp also supports its own gating metadata, including boolean `sandbox-only` and `subagent-only` gates.
+- `allowed-tools`: A space-separated string of pre-approved tools in the Agent Skills specification. This field is experimental and support varies by client.
 - `argument-hint`: Hint for skill arguments
 - `model`: Preferred model for the skill
 - `mode`: Agent mode override
